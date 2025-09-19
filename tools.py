@@ -6,6 +6,14 @@ import requests
 import os
 import tempfile
 
+from functions import (
+    validar_stock_precios_real,
+    generar_cotizacion_simulada,
+    generar_qr_pago_real,
+    confirmar_pago_real,
+    calcular_resumen_cotizacion
+)
+
 API_EASY_CONTACT="3HEfwgZ9EQoRLJrkmCtUf4rY"
 
 BASE_RESPONSE_URL = "https://easycontact.top/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
@@ -101,28 +109,43 @@ def armar_carrito(productos: List[str], cantidades: List[int]) -> str:
 
 # 5. Validación de stock y precios (simulado)
 @tool
+@tool
 def validar_stock_precios(codigo: str, cantidad: int) -> str:
     """
-    Consulta de disponibilidad de inventario (simulada) y devuelve precio fijo.
+    Consulta real de disponibilidad de inventario y precios del catálogo.
+    Utiliza datos reales de stock y precios en Bolivianos.
     """
-    item = next(
-        (prod for prod in portafolio_agropartners_2025 if prod["codigo"].lower() == codigo.lower()),
-        None
-    )
-    if not item:
-        return f"❌ No encontré el producto con código {codigo}."
-    return f"✅ {cantidad} unidades de {item['nombre']} disponibles. Precio unitario: {item.get('precio', '50 Bs')} (simulado)."
+    resultado = validar_stock_precios_real(codigo, cantidad)
+    return resultado["message"]
 
 
 # 7. Generación de cotización (simulada)
 @tool
-def generar_cotizacion(productos: List[str], cantidades: List[int], cliente: str) -> str:
+def generar_cotizacion(datos_cliente: Dict, productos: List[Dict]) -> str:
     """
-    Genera un documento PDF de cotización (simulada).
+    Genera un documento PDF de cotización profesional con datos reales.
+    
+    Args:
+        datos_cliente: {"nombre": "", "zona": "", "telefono": "", "email": ""}
+        productos: [{"codigo": "", "cantidad": 0, "observaciones": ""}]
     """
-    total = sum([c * 50 for c in cantidades])  # precio fijo simulado
-    return f"📄 Cotización generada para {cliente}. Total: {total} Bs. Se enviará en PDF."
-
+    try:
+        resultado = generar_cotizacion_simulada(datos_cliente, productos)
+        
+        if resultado["status"] == "success":
+            detalles = resultado["detalles"]
+            return (f"📄 {resultado['mensaje']}\n"
+                   f"📁 Archivo: {detalles['archivo']}\n"
+                   f"🏢 Cliente: {detalles['cliente']}\n"
+                   f"📋 N° Cotización: {detalles['numero_cotizacion']}\n"
+                   f"📦 Productos cotizados: {detalles['productos_cotizados']}/{detalles['productos_solicitados']}\n"
+                   f"💰 Total: {detalles['total_formatted']}\n"
+                   f"📅 Generado: {detalles['fecha_generacion']}")
+        else:
+            return resultado["mensaje"]
+            
+    except Exception as e:
+        return f"❌ Error al generar cotización: {str(e)}"
 
 # 8. Envío de cotización
 @tool
@@ -146,20 +169,63 @@ def aceptar_cotizacion(confirmacion: str) -> str:
 
 # 10. Pasarela de pago (simulada)
 @tool
-def generar_qr_pago(monto: float) -> str:
+def generar_qr_pago(monto: float, referencia: str = None) -> str:
     """
-    Genera un QR de pago (simulado).
+    Genera un QR de pago real (pendiente implementar según pasarela elegida).
     """
-    return f"💳 Aquí tienes tu QR para pagar {monto} Bs: www.agropartners.com/pago/qr/{int(monto)}"
-
+    resultado = generar_qr_pago_real(monto, referencia)
+    
+    if resultado["status"] == "pending_implementation":
+        detalles = resultado["detalles"]
+        return (f"🚧 {resultado['mensaje']}\n"
+               f"💰 Monto: {detalles['monto_bs']:,.2f} Bs\n"
+               f"🔗 ID Transacción: {detalles['transaction_id']}\n"
+               f"ℹ️ {detalles['instrucciones']}")
+    else:
+        return resultado["mensaje"]
 
 # 11. Cobro y confirmación (simulada)
 @tool
 def confirmar_pago(transaccion_id: str) -> str:
     """
-    Procesa y confirma un pago en tiempo real (simulado).
+    Procesa y confirma un pago en tiempo real (pendiente implementar según pasarela).
     """
-    return f"✅ Pago confirmado. Transacción {transaccion_id} registrada."
+    resultado = confirmar_pago_real(transaccion_id)
+    
+    if resultado["status"] == "pending_implementation":
+        detalles = resultado["detalles"]
+        return (f"🚧 {resultado['mensaje']}\n"
+               f"🔍 ID: {detalles['transaction_id']}\n"
+               f"📊 Estado: {detalles['estado']}\n"
+               f"ℹ️ {detalles['instrucciones']}")
+    else:
+        return resultado["mensaje"]
+    
+@tool
+def calcular_cotizacion_rapida(productos: List[Dict]) -> str:
+    """
+    Calcula un resumen rápido de cotización sin generar PDF.
+    Útil para dar estimaciones rápidas al cliente.
+    """
+    try:
+        resumen = calcular_resumen_cotizacion(productos)
+        
+        if resumen["productos_validos"] == 0:
+            return "❌ No se encontraron productos válidos para cotizar."
+        
+        mensaje = f"📊 Resumen de cotización:\n"
+        mensaje += f"📦 Productos válidos: {resumen['productos_validos']}/{resumen['total_productos']}\n"
+        mensaje += f"💰 Total estimado: {resumen['total_formatted']}\n"
+        
+        if resumen["productos_sin_stock"] > 0:
+            mensaje += f"⚠️ Productos con stock insuficiente: {resumen['productos_sin_stock']}\n"
+        
+        mensaje += "\n¿Te interesa que genere la cotización oficial en PDF?"
+        
+        return mensaje
+        
+    except Exception as e:
+        return f"❌ Error al calcular cotización: {str(e)}"
 
 
 # 12. Confirmación final de orden
