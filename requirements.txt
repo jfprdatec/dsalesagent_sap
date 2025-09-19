@@ -7,3 +7,5 @@ bcrypt
 datetime
 python-dotenv
 reportlab
+Pillow
+qrcode[pil]

@@ -9,9 +9,10 @@ import tempfile
 from functions import (
     validar_stock_precios_real,
     generar_cotizacion_simulada,
-    generar_qr_pago_real,
-    confirmar_pago_real,
-    calcular_resumen_cotizacion
+    generar_qr_pago,
+    confirmar_pago,
+    calcular_resumen_cotizacion,
+    generar_factura
 )
 
 API_EASY_CONTACT="3HEfwgZ9EQoRLJrkmCtUf4rY"
@@ -109,6 +110,7 @@ def armar_carrito(productos: List[str], cantidades: List[int]) -> str:
 
 # 5. Validación de stock y precios (simulado)
 @tool
+@tool
 def validar_stock_precios(codigo: str, cantidad: int) -> str:
     """
     Consulta real de disponibilidad de inventario y precios del catálogo.
@@ -172,7 +174,7 @@ def generar_qr_pago(monto: float, referencia: str = None) -> str:
     """
     Genera un QR de pago real (pendiente implementar según pasarela elegida).
     """
-    resultado = generar_qr_pago_real(monto, referencia)
+    resultado = generar_qr_pago(monto, referencia)
     
     if resultado["status"] == "pending_implementation":
         detalles = resultado["detalles"]
@@ -189,7 +191,7 @@ def confirmar_pago(transaccion_id: str) -> str:
     """
     Procesa y confirma un pago en tiempo real (pendiente implementar según pasarela).
     """
-    resultado = confirmar_pago_real(transaccion_id)
+    resultado = confirmar_pago(transaccion_id)
     
     if resultado["status"] == "pending_implementation":
         detalles = resultado["detalles"]
@@ -300,5 +302,33 @@ def send_file(account_id: str, conversation_id: str, file_url: str, access_token
 
     except Exception as e:
         print("Error enviando el archivo:", e)
-
         return False
+    
+@tool
+def generar_factura(datos_cliente: Dict, productos: List[Dict], datos_pago: Dict = None) -> str:
+    """
+    Genera una factura profesional en PDF para AgroPartners.
+    
+    Args:
+        datos_cliente: {"nombre": "", "nit": "", "direccion": "", "telefono": "", "email": ""}
+        productos: [{"codigo": "", "cantidad": 0}]
+        datos_pago: {"metodo": "transferencia", "referencia": "", "fecha_pago": ""}
+    """
+    try:
+        resultado = generar_factura(datos_cliente, productos, datos_pago)
+        
+        if resultado["status"] == "success":
+            detalles = resultado["detalles"]
+            return (f"🧾 {resultado['mensaje']}\n"
+                   f"📄 Archivo: {detalles['archivo']}\n"
+                   f"📋 N° Factura: {detalles['numero_factura']}\n"
+                   f"🏢 Cliente: {detalles['cliente']}\n"
+                   f"📦 Productos facturados: {detalles['productos_facturados']}\n"
+                   f"💰 Subtotal: {detalles['subtotal_bs']:,.2f} Bs\n"
+                   f"💵 Total: {detalles['total_formatted']}\n"
+                   f"📅 Generado: {detalles['fecha_generacion']}")
+        else:
+            return resultado["mensaje"]
+            
+    except Exception as e:
+        return f"❌ Error al generar factura: {str(e)}"

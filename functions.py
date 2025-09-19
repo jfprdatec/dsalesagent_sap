@@ -1,4 +1,3 @@
-
 from typing import List, Dict, Optional
 import os
 from datetime import datetime
@@ -8,6 +7,10 @@ from reportlab.lib.units import mm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+import qrcode
+from PIL import Image, ImageDraw, ImageFont
+import io
+import base64
 
 # Importar catálogo actualizado
 from catalogo_agropartners_test import portafolio_agropartners_2025, buscar_producto_por_codigo
@@ -96,13 +99,10 @@ def validar_stock_precios_real(codigo: str, cantidad: int) -> Dict:
             "encontrado": False
         }
 
-# =============================================================================
-# GENERACIÓN DE COTIZACIÓN PDF PROFESIONAL
-# =============================================================================
 
 def generar_cotizacion_simulada(datos_cliente: Dict, productos: List[Dict], output_dir: str = "cotizaciones/") -> Dict:
     """
-    Genera una cotización en PDF con diseño profesional estilo AgroPartners.
+    Genera una cotización en PDF con el diseño específico de AgroPartners.
     
     Args:
         datos_cliente: {"nombre": "", "zona": "", "telefono": "", "email": ""}
@@ -119,7 +119,7 @@ def generar_cotizacion_simulada(datos_cliente: Dict, productos: List[Dict], outp
         # Generar nombre de archivo único
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         cliente_clean = "".join(c for c in datos_cliente.get("nombre", "cliente") if c.isalnum() or c in (' ', '-', '_')).strip()
-        filename = f"COT_NEWCHEM_{timestamp}_{cliente_clean[:20]}.pdf"
+        filename = f"COT_AGROPARTNERS_{timestamp}_{cliente_clean[:20]}.pdf"
         filepath = os.path.join(output_dir, filename)
         
         # Crear el documento
@@ -130,126 +130,120 @@ def generar_cotizacion_simulada(datos_cliente: Dict, productos: List[Dict], outp
             leftMargin=40,
             topMargin=50,
             bottomMargin=40,
-            title=f"Cotización New Chem {timestamp}",
-            author="New Chem - AgroPartners"
+            title=f"Cotización AgroPartners {timestamp}",
+            author="AgroPartners"
         )
         
         styles = getSampleStyleSheet()
         
-        # Estilos personalizados
+        # Estilos personalizados similar al PDF de ejemplo
         title_style = ParagraphStyle(
-            'NewChemTitle',
+            'TitleStyle',
             parent=styles['Title'],
-            fontSize=22,
-            leading=26,
             alignment=TA_CENTER,
+            fontSize=24,
+            leading=28,
             spaceAfter=15,
-            textColor=colors.HexColor("#1B5E20")  # Verde oscuro
+            textColor=colors.black,
+            fontName='Helvetica-Bold'
         )
         
-        subtitle_style = ParagraphStyle(
-            'Subtitle',
+        company_style = ParagraphStyle(
+            'CompanyStyle',
             parent=styles['Normal'],
-            fontSize=12,
             alignment=TA_CENTER,
-            textColor=colors.HexColor("#388E3C"),
-            spaceAfter=20
+            fontSize=16,
+            leading=20,
+            spaceAfter=8,
+            textColor=colors.black,
+            fontName='Helvetica-Bold'
         )
         
-        header_style = ParagraphStyle(
-            'SectionHeader',
-            parent=styles['Heading2'],
-            fontSize=14,
-            spaceAfter=12,
-            textColor=colors.HexColor("#2E7D32"),
-            borderWidth=0,
-            borderColor=colors.HexColor("#4CAF50"),
-            borderPadding=5
+        contact_style = ParagraphStyle(
+            'ContactStyle',
+            parent=styles['Normal'],
+            alignment=TA_CENTER,
+            fontSize=10,
+            spaceAfter=20,
+            textColor=colors.black
+        )
+        
+        box_label = ParagraphStyle(
+            'BoxLabel',
+            parent=styles['Normal'],
+            fontSize=10,
+            textColor=colors.black,
+            fontName='Helvetica-Bold'
+        )
+        
+        box_value = ParagraphStyle(
+            'BoxValue',
+            parent=styles['Normal'],
+            fontSize=10,
+            textColor=colors.black
         )
         
         story = []
         
-        # Encabezado de la empresa (estilo AgroPartners)
-        story.append(Paragraph("NEW CHEM", title_style))
-        story.append(Paragraph("AgroPartners - Soluciones Agroindustriales", subtitle_style))
-        
-        # Información de contacto en tabla
-        company_info = Table([
-            [Paragraph("📍 Av. Principal #123, Santa Cruz - Bolivia", styles['Normal'])],
-            [Paragraph("📞 Tel: +591 700-00000  •  🌐 www.newchem.com", styles['Normal'])],
-            [Paragraph("✉️ Email: contacto@newchem.com", styles['Normal'])]
-        ], colWidths=[520])
-        
-        company_info.setStyle(TableStyle([
-            ("ALIGN", (0,0), (-1,-1), "CENTER"),
-            ("BOTTOMPADDING", (0,0), (-1,-1), 3),
-        ]))
-        
-        story.append(company_info)
-        story.append(Spacer(1, 15))
-        story.append(HRFlowable(width="100%", thickness=1.5, color=colors.HexColor("#4CAF50")))
-        story.append(Spacer(1, 15))
-        
-        # Título de cotización con número
-        cotizacion_num = f"COT-NCH-{timestamp}"
-        story.append(Paragraph(f"COTIZACIÓN N° {cotizacion_num}", header_style))
+        # Título principal
+        story.append(Paragraph("COTIZACIÓN", title_style))
         story.append(Spacer(1, 10))
         
-        # Datos del cliente en caja estilizada
-        story.append(Paragraph("INFORMACIÓN DEL CLIENTE", header_style))
-        
-        cliente_data = [
-            [
-                Paragraph("<b>Cliente/Empresa:</b>", styles['Normal']),
-                Paragraph(datos_cliente.get("nombre", ""), styles['Normal']),
-                Paragraph("<b>Fecha:</b>", styles['Normal']),
-                Paragraph(datetime.now().strftime("%d/%m/%Y"), styles['Normal'])
-            ],
-            [
-                Paragraph("<b>Zona/Región:</b>", styles['Normal']),
-                Paragraph(datos_cliente.get("zona", ""), styles['Normal']),
-                Paragraph("<b>Teléfono:</b>", styles['Normal']),
-                Paragraph(datos_cliente.get("telefono", ""), styles['Normal'])
-            ],
-            [
-                Paragraph("<b>Email:</b>", styles['Normal']),
-                Paragraph(datos_cliente.get("email", ""), styles['Normal']),
-                Paragraph("<b>Válida hasta:</b>", styles['Normal']),
-                Paragraph((datetime.now()).strftime("%d/%m/%Y"), styles['Normal'])
-            ]
-        ]
-        
-        cliente_table = Table(cliente_data, colWidths=[100, 140, 100, 140])
-        cliente_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor("#E8F5E8")),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#4CAF50")),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('LEFTPADDING', (0, 0), (-1, -1), 8),
-            ('RIGHTPADDING', (0, 0), (-1, -1), 8),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-        ]))
-        
-        story.append(cliente_table)
+        # Información de la empresa
+        story.append(Paragraph("AgroPartners", company_style))
+        story.append(Paragraph("Av. Tecnológica 123, Santa Cruz - Bolivia", contact_style))
+        story.append(Paragraph("Tel: +591 3 333 3333 • Email: contacto@agropartners.com.bo", contact_style))
         story.append(Spacer(1, 20))
         
-        # Detalle de productos con diseño mejorado
-        story.append(Paragraph("DETALLE DE PRODUCTOS COTIZADOS", header_style))
+        # Generar número de cotización
+        cotizacion_num = f"COT-{timestamp}"
         
-        # Crear tabla de productos
-        productos_data = [
+        # Caja de información (similar al PDF ejemplo)
+        info_data = [
             [
-                Paragraph("<b>Ítem</b>", styles['Normal']),
-                Paragraph("<b>Código</b>", styles['Normal']),
-                Paragraph("<b>Producto</b>", styles['Normal']),
-                Paragraph("<b>Cantidad</b>", styles['Normal']),
-                Paragraph("<b>Precio Unit. (Bs)</b>", styles['Normal']),
-                Paragraph("<b>Subtotal (Bs)</b>", styles['Normal'])
+                Paragraph("<b>N° Cotización</b>", box_label),
+                Paragraph(cotizacion_num, box_value),
+                Paragraph("<b>Fecha</b>", box_label),
+                Paragraph(datetime.now().strftime("%d/%m/%Y"), box_value)
+            ],
+            [
+                Paragraph("<b>Cliente</b>", box_label),
+                Paragraph(datos_cliente.get("nombre", ""), box_value),
+                Paragraph("<b>Atención</b>", box_label),
+                Paragraph(datos_cliente.get("contacto", "Sr./Sra. Cliente"), box_value)
+            ],
+            [
+                Paragraph("<b>Validez de la oferta</b>", box_label),
+                Paragraph("30 días", box_value),
+                Paragraph("<b>Moneda</b>", box_label),
+                Paragraph("BOB", box_value)
             ]
         ]
         
+        info_table = Table(info_data, colWidths=[120, 160, 120, 120])
+        info_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor("#F5F5F5")),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('LEFTPADDING', (0, 0), (-1, -1), 8),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+            ('TOPPADDING', (0, 0), (-1, -1), 8),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ]))
+        
+        story.append(info_table)
+        story.append(Spacer(1, 25))
+        
+        # Tabla de productos (similar al formato del PDF ejemplo)
+        productos_header = [
+            Paragraph("<b>Item</b>", styles['Normal']),
+            Paragraph("<b>Descripción</b>", styles['Normal']),
+            Paragraph("<b>Cantidad</b>", styles['Normal']),
+            Paragraph("<b>Precio Unitario</b>", styles['Normal']),
+            Paragraph("<b>Total</b>", styles['Normal'])
+        ]
+        
+        productos_data = [productos_header]
         total_general = 0
         productos_validos = 0
         
@@ -259,21 +253,16 @@ def generar_cotizacion_simulada(datos_cliente: Dict, productos: List[Dict], outp
             if producto_info["encontrado"]:
                 prod = producto_info["producto"]
                 precios = producto_info["precios"]
-                stock = producto_info["stock"]
                 
-                # Color de fondo según disponibilidad
-                if stock["hay_suficiente"]:
-                    status_icon = "✅"
-                else:
-                    status_icon = "⚠️"
+                # Formatear descripción del producto
+                descripcion = f"{prod['nombre']} - {prod['categoria']}"
                 
                 productos_data.append([
                     str(idx),
-                    prod["codigo"],
-                    f"{prod['nombre']}\n{prod['categoria']} - {prod['descripcion'][:50]}...",
-                    f"{item['cantidad']} {prod['unidad']}",
-                    f"{precios['precio_unitario_bs']:,.2f}",
-                    f"{precios['precio_total_bs']:,.2f} {status_icon}"
+                    descripcion,
+                    str(item["cantidad"]),
+                    f"BOB {precios['precio_unitario_bs']:,.2f}",
+                    f"BOB {precios['precio_total_bs']:,.2f}"
                 ])
                 
                 total_general += precios["precio_total_bs"]
@@ -281,89 +270,26 @@ def generar_cotizacion_simulada(datos_cliente: Dict, productos: List[Dict], outp
             else:
                 productos_data.append([
                     str(idx),
-                    item["codigo"],
-                    "❌ PRODUCTO NO ENCONTRADO",
+                    "PRODUCTO NO ENCONTRADO",
                     str(item["cantidad"]),
-                    "0.00",
-                    "0.00"
+                    "BOB 0.00",
+                    "BOB 0.00"
                 ])
         
-        # Fila de total
-        productos_data.append([
-            "", "", "", "", 
-            Paragraph("<b>TOTAL GENERAL:</b>", styles['Normal']),
-            Paragraph(f"<b>{total_general:,.2f} Bs</b>", styles['Normal'])
-        ])
-        
-        productos_table = Table(productos_data, colWidths=[30, 60, 180, 80, 80, 90])
+        productos_table = Table(productos_data, colWidths=[50, 250, 70, 80, 70])
         productos_table.setStyle(TableStyle([
-            # Encabezados
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#2E7D32")),
+            # Encabezado
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#1565C0")),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
             ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, 0), 10),
             
-            # Datos
-            ('TEXTCOLOR', (0, 1), (-1, -2), colors.black),
-            ('ALIGN', (0, 1), (0, -1), 'CENTER'),  # Ítem
-            ('ALIGN', (1, 1), (1, -1), 'CENTER'),  # Código
-            ('ALIGN', (3, 1), (3, -1), 'CENTER'),  # Cantidad
-            ('ALIGN', (4, 1), (-1, -1), 'RIGHT'),  # Precios
-            ('FONTNAME', (0, 1), (-1, -2), 'Helvetica'),
-            ('FONTSIZE', (0, 1), (-1, -1), 9),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            
-            # Total
-            ('BACKGROUND', (-2, -1), (-1, -1), colors.HexColor("#C8E6C9")),
-            ('FONTNAME', (-2, -1), (-1, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (-2, -1), (-1, -1), 11),
-            
-            # Bordes y alternancia
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#4CAF50")),
-            ('ROWBACKGROUNDS', (0, 1), (-1, -2), [colors.white, colors.HexColor("#F1F8E9")])
-        ]))
-        
-        story.append(productos_table)
-        story.append(Spacer(1, 20))
-        
-        # Términos y condiciones
-        story.append(Paragraph("TÉRMINOS Y CONDICIONES", header_style))
-        terminos = [
-            "• Precios expresados en Bolivianos (Bs) - Válidos por 15 días calendario",
-            "• Forma de pago: Transferencia bancaria (ver datos bancarios abajo)",
-            "• Retiro obligatorio en almacén central New Chem - Santa Cruz",
-            "• No incluye servicio de transporte ni aplicación técnica",
-            "• Productos sujetos a disponibilidad de stock al momento del pedido",
-            "• Para asesoría técnica, coordinar visita con ingeniero agrónomo"
-        ]
-        
-        for termino in terminos:
-            story.append(Paragraph(termino, styles['Normal']))
-        
-        story.append(Spacer(1, 15))
-        
-        # Datos bancarios en caja destacada
-        story.append(Paragraph("DATOS BANCARIOS", header_style))
-        
-        datos_bancarios_table = Table([
-            [
-                Paragraph("<b>Banco:</b> Banco Ejemplo S.A.", styles['Normal']),
-                Paragraph("<b>Titular:</b> New Chem – AgroPartners", styles['Normal'])
-            ],
-            [
-                Paragraph("<b>NIT:</b> 123456789", styles['Normal']),
-                Paragraph("<b>Cuenta (Bs):</b> 000-123456-01", styles['Normal'])
-            ],
-            [
-                Paragraph("<b>Cuenta (USD):</b> 000-123456-02", styles['Normal']),
-                Paragraph("<b>Email comprobantes:</b> pagos@newchem.com", styles['Normal'])
-            ]
-        ], colWidths=[260, 260])
-        
-        datos_bancarios_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor("#E3F2FD")),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#1976D2")),
+            # Contenido
+            ('GRID', (0, 0), (-1, -1), 0.25, colors.black),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor("#F0F8FF")]),
+            ('ALIGN', (0, 1), (0, -1), 'CENTER'),  # Item
+            ('ALIGN', (2, 1), (-1, -1), 'CENTER'),  # Cantidad, precios
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
             ('LEFTPADDING', (0, 0), (-1, -1), 8),
             ('RIGHTPADDING', (0, 0), (-1, -1), 8),
@@ -371,15 +297,58 @@ def generar_cotizacion_simulada(datos_cliente: Dict, productos: List[Dict], outp
             ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
         ]))
         
-        story.append(datos_bancarios_table)
+        story.append(productos_table)
         story.append(Spacer(1, 20))
         
-        # Mensaje de cierre
-        story.append(Paragraph(
-            "Gracias por su confianza en New Chem. Nuestro equipo técnico está disponible "
-            "para brindarle asesoría especializada y garantizar el máximo rendimiento de su cultivo.",
-            styles['Normal']
-        ))
+        # Totales (similar al formato del PDF ejemplo)
+        totales_data = [
+            [Paragraph("<b>Subtotal</b>", box_label), Paragraph(f"BOB {total_general:,.2f}", box_value)],
+            [Paragraph("<b>Impuestos</b>", box_label), Paragraph("No incluidos", box_value)],
+            [Paragraph("<b>Total</b>", box_label), Paragraph(f"<b>BOB {total_general:,.2f}</b>", styles['Normal'])]
+        ]
+        
+        totales_table = Table(totales_data, colWidths=[120, 100], hAlign='RIGHT')
+        totales_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor("#E8F5E8")),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#4CAF50")),
+            ('ALIGN', (1, 0), (1, -1), 'RIGHT'),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('LEFTPADDING', (0, 0), (-1, -1), 8),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+            ('TOPPADDING', (0, 0), (-1, -1), 6),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+        ]))
+        
+        story.append(totales_table)
+        story.append(Spacer(1, 30))
+        
+        # Notas
+        nota_text = ("Gracias por su preferencia. Esta cotización es válida por 30 días. "
+                    "Precios en Bolivianos. Productos sujetos a disponibilidad de stock.")
+        
+        nota_style = ParagraphStyle(
+            'NotaStyle',
+            parent=styles['Normal'],
+            fontSize=9,
+            textColor=colors.HexColor("#455A64"),
+            spaceAfter=30
+        )
+        
+        story.append(Paragraph(f"<i>Notas:</i> {nota_text}", nota_style))
+        
+        # Firmas
+        firma_table = Table([
+            ["______________________________", "______________________________"],
+            [Paragraph("Firma y Sello AgroPartners", styles['Normal']), 
+             Paragraph("Firma del Cliente", styles['Normal'])]
+        ], colWidths=[260, 260])
+        
+        firma_table.setStyle(TableStyle([
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('TOPPADDING', (0, 0), (-1, -1), 6),
+        ]))
+        
+        story.append(firma_table)
         
         # Construir PDF
         doc.build(story)
@@ -407,38 +376,133 @@ def generar_cotizacion_simulada(datos_cliente: Dict, productos: List[Dict], outp
             "detalles": None
         }
 
-# =============================================================================
-# PASARELA DE PAGO (PLACEHOLDER PARA IMPLEMENTAR)
-# =============================================================================
-
-def generar_qr_pago_real(monto: float, referencia: str = None) -> Dict:
+def generar_qr_pago(monto: float, referencia: str = None, output_dir: str = "qr_pagos/") -> Dict:
     """
-    Genera un QR de pago real (pendiente implementar según pasarela elegida).
+    Genera un QR de pago con imagen personalizada para AgroPartners.
     
     Args:
         monto: Monto en Bolivianos
         referencia: Referencia de la transacción
+        output_dir: Directorio donde guardar la imagen
         
     Returns:
-        Dict con información del QR generado o error
+        Dict con información del QR generado
     """
     try:
-        # TODO: Implementar según pasarela de pago seleccionada
-        # Opciones en Bolivia: Banco Unión QR, Banco Nacional, etc.
+        # Crear directorio si no existe
+        os.makedirs(output_dir, exist_ok=True)
         
-        # PLACEHOLDER - Generar ID único mientras tanto
+        # Generar datos únicos
         timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
-        transaction_id = f"NCHEM_{timestamp}_{int(monto)}"
+        transaction_id = f"AGP_{timestamp}_{int(monto)}"
+        
+        # Datos para el QR (formato simple para pruebas)
+        qr_data = {
+            "empresa": "AgroPartners",
+            "monto": monto,
+            "moneda": "BOB",
+            "referencia": referencia or f"Pago-{timestamp}",
+            "transaction_id": transaction_id,
+            "fecha": datetime.now().strftime("%d/%m/%Y %H:%M"),
+            "cuenta": "000-123456-01"
+        }
+        
+        # Convertir a string para QR
+        qr_string = f"AgroPartners|{monto}BOB|{qr_data['referencia']}|{transaction_id}|{qr_data['fecha']}"
+        
+        # Generar QR code
+        qr = qrcode.QRCode(
+            version=1,
+            error_correction=qrcode.constants.ERROR_CORRECT_M,
+            box_size=8,
+            border=4,
+        )
+        qr.add_data(qr_string)
+        qr.make(fit=True)
+        
+        # Crear imagen del QR
+        qr_image = qr.make_image(fill_color="black", back_color="white")
+        
+        # Crear imagen final con diseño
+        img_width, img_height = 400, 500
+        final_image = Image.new('RGB', (img_width, img_height), 'white')
+        draw = ImageDraw.Draw(final_image)
+        
+        # Intentar cargar fuente, si no usar la default
+        try:
+            title_font = ImageFont.truetype("arial.ttf", 20)
+            normal_font = ImageFont.truetype("arial.ttf", 14)
+            small_font = ImageFont.truetype("arial.ttf", 12)
+        except:
+            title_font = ImageFont.load_default()
+            normal_font = ImageFont.load_default()
+            small_font = ImageFont.load_default()
+        
+        # Título
+        title = "AGROPARTNERS"
+        title_bbox = draw.textbbox((0, 0), title, font=title_font)
+        title_width = title_bbox[2] - title_bbox[0]
+        draw.text(((img_width - title_width) // 2, 20), title, fill="green", font=title_font)
+        
+        # Subtítulo
+        subtitle = "Código QR de Pago"
+        subtitle_bbox = draw.textbbox((0, 0), subtitle, font=normal_font)
+        subtitle_width = subtitle_bbox[2] - subtitle_bbox[0]
+        draw.text(((img_width - subtitle_width) // 2, 50), subtitle, fill="black", font=normal_font)
+        
+        # Información del pago
+        info_y = 80
+        info_lines = [
+            f"Monto: {monto:,.2f} Bs",
+            f"Fecha: {qr_data['fecha']}",
+            f"Ref: {qr_data['referencia']}",
+            f"ID: {transaction_id}"
+        ]
+        
+        for line in info_lines:
+            line_bbox = draw.textbbox((0, 0), line, font=small_font)
+            line_width = line_bbox[2] - line_bbox[0]
+            draw.text(((img_width - line_width) // 2, info_y), line, fill="black", font=small_font)
+            info_y += 20
+        
+        # Insertar QR en el centro
+        qr_size = 200
+        qr_resized = qr_image.resize((qr_size, qr_size))
+        qr_x = (img_width - qr_size) // 2
+        qr_y = 180
+        final_image.paste(qr_resized, (qr_x, qr_y))
+        
+        # Instrucciones
+        instructions_y = qr_y + qr_size + 20
+        instructions = [
+            "Escanea con tu app bancaria",
+            "o billetera digital",
+            "para realizar el pago"
+        ]
+        
+        for instruction in instructions:
+            inst_bbox = draw.textbbox((0, 0), instruction, font=small_font)
+            inst_width = inst_bbox[2] - inst_bbox[0]
+            draw.text(((img_width - inst_width) // 2, instructions_y), instruction, fill="gray", font=small_font)
+            instructions_y += 16
+        
+        # Guardar imagen
+        filename = f"QR_PAGO_AGP_{timestamp}.png"
+        filepath = os.path.join(output_dir, filename)
+        final_image.save(filepath)
         
         return {
-            "status": "pending_implementation",
-            "mensaje": f"🚧 QR de pago pendiente de implementación",
+            "status": "success",
+            "mensaje": f"🔲 QR de pago generado exitosamente",
             "detalles": {
+                "archivo": filename,
+                "ruta_completa": filepath,
                 "transaction_id": transaction_id,
                 "monto_bs": monto,
-                "referencia": referencia,
-                "qr_url": f"https://newchem.com/pago/qr/{transaction_id}",  # URL simulada
-                "instrucciones": "Implementar integración con banco según pasarela seleccionada"
+                "referencia": qr_data['referencia'],
+                "fecha_generacion": qr_data['fecha'],
+                "qr_data": qr_data,
+                "instrucciones": "Presentar QR al cliente para escanear con app bancaria"
             }
         }
         
@@ -449,7 +513,237 @@ def generar_qr_pago_real(monto: float, referencia: str = None) -> Dict:
             "detalles": None
         }
 
-def confirmar_pago_real(transaction_id: str) -> Dict:
+
+def generar_factura(datos_cliente: Dict, productos: List[Dict], datos_pago: Dict = None, output_dir: str = "facturas/") -> Dict:
+    """
+    Genera una factura profesional en PDF estilo boliviano para AgroPartners.
+    
+    Args:
+        datos_cliente: {"nombre": "", "nit": "", "direccion": "", "telefono": "", "email": ""}
+        productos: [{"codigo": "", "cantidad": 0, "precio_unitario": 0}]
+        datos_pago: {"metodo": "transferencia", "referencia": "", "fecha_pago": ""}
+        output_dir: Directorio donde guardar el PDF
+        
+    Returns:
+        Dict con información del PDF generado
+    """
+    try:
+        # Crear directorio si no existe
+        os.makedirs(output_dir, exist_ok=True)
+        
+        # Generar datos únicos
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        
+        # Número de factura
+        factura_num = f"{len(os.listdir(output_dir)) + 1:010d}"
+        filename = f"FACTURA_AGP_{factura_num}_{timestamp}.pdf"
+        filepath = os.path.join(output_dir, filename)
+        
+        # Crear documento
+        doc = SimpleDocTemplate(
+            filepath,
+            pagesize=A4,
+            leftMargin=15*mm,
+            rightMargin=15*mm,
+            topMargin=12*mm,
+            bottomMargin=12*mm,
+            title=f"Factura AgroPartners {factura_num}",
+            author="AgroPartners S.R.L."
+        )
+        
+        styles = getSampleStyleSheet()
+        
+        # Estilos para factura boliviana
+        lbl = ParagraphStyle('lbl', parent=styles['Normal'], fontSize=8.3, textColor=colors.black)
+        val = ParagraphStyle('val', parent=styles['Normal'], fontSize=8.3)
+        bold = ParagraphStyle('bold', parent=styles['Normal'], fontSize=8.3, fontName='Helvetica-Bold')
+        tiny = ParagraphStyle('tiny', parent=styles['Normal'], fontSize=7.3, textColor=colors.HexColor("#37474F"))
+        
+        elements = []
+        
+        # Encabezado empresa vs datos fiscales
+        left_rows = [
+            [Paragraph("<b>AGROPARTNERS S.R.L.</b>", styles['Heading3'])],
+            [Paragraph("CASA MATRIZ", bold)],
+            [Paragraph("Av. Tecnológica 123, Santa Cruz - Bolivia", val)],
+            [Paragraph("Teléfono: +591 3 333 3333", val)],
+            [Spacer(1, 2)],
+            [Paragraph("Sucursal Principal Santa Cruz", val)],
+        ]
+        left_block = Table(left_rows, colWidths=[95*mm])
+        
+        right_rows = [
+            [Paragraph("<b>FACTURA</b>", styles['Heading2'])],
+            [Paragraph("Con derecho a crédito fiscal", val)],
+            [Paragraph("<b>NIT:</b> 123456789", val)],
+            [Paragraph(f"<b>FACTURA No:</b> {factura_num}", val)],
+            [Paragraph("<b>CÓD. AUTORIZACIÓN:</b>", val)],
+            [Paragraph("A1B2C3D4E5F6789012345678901234567890", tiny)],
+            [Paragraph("12345678901234567890", tiny)],
+        ]
+        right_block = Table(right_rows, colWidths=[80*mm])
+        
+        header = Table([[left_block, right_block]], colWidths=[95*mm, 80*mm])
+        header.setStyle(TableStyle([("VALIGN", (0,0), (-1,-1), "TOP")]))
+        elements.append(header)
+        elements.append(Spacer(1, 3))
+        elements.append(HRFlowable(width="100%", thickness=0.6, color=colors.HexColor("#B0BEC5")))
+        elements.append(Spacer(1, 3))
+        
+        # Términos crediticios
+        terms = Table([
+            [Paragraph("<b>Término Crediticio:</b> Contado", val),
+             Paragraph(f"<b>Fecha:</b> {datetime.now().strftime('%d/%m/%Y')}", val)]
+        ], colWidths=[95*mm, 80*mm])
+        elements.append(terms)
+        elements.append(Spacer(1, 2))
+        
+        # Datos del cliente
+        meses = ["", "enero", "febrero", "marzo", "abril", "mayo", "junio",
+                "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+        fecha_actual = datetime.now()
+        fecha_literal = f"{fecha_actual.day} de {meses[fecha_actual.month]} de {fecha_actual.year}"
+        
+        client_info = Table([
+            [Paragraph(f"<b>Lugar y fecha:</b> Santa Cruz, {fecha_literal}", val),
+             Paragraph(f"<b>NIT/CI:</b> {datos_cliente.get('nit', 'S/N')}", val)],
+            [Paragraph(f"<b>Señor(es):</b> {datos_cliente.get('nombre', '')}", val),
+             Paragraph(f"<b>Código Cliente:</b> {datos_cliente.get('codigo', 'N/A')}", val)],
+        ], colWidths=[120*mm, 55*mm])
+        client_info.setStyle(TableStyle([("BOTTOMPADDING", (0,0), (-1,-1), 2)]))
+        elements.append(client_info)
+        elements.append(Spacer(1, 2))
+        
+        # Tabla de detalle estilo boliviano
+        col_widths_mm = [15, 21, 72, 12, 23, 15, 22]
+        col_widths = [w*mm for w in col_widths_mm]
+        
+        header_row = [
+            Paragraph("<b>CANTIDAD</b>", lbl),
+            Paragraph("<b>COD. INT.</b>", lbl),
+            Paragraph("<b>CONCEPTO</b>", lbl),
+            Paragraph("<b>UM</b>", lbl),
+            Paragraph("<b>P. UNIT.</b>", lbl),
+            Paragraph("<b>DSCTO (%)</b>", lbl),
+            Paragraph("<b>SUBTOTAL</b>", lbl),
+        ]
+        
+        rows = [header_row]
+        subtotal_general = 0
+        
+        for item in productos:
+            producto_info = validar_stock_precios_real(item["codigo"], item["cantidad"])
+            
+            if producto_info["encontrado"]:
+                prod = producto_info["producto"]
+                precio_unit = producto_info["precios"]["precio_unitario_bs"]
+                subtotal_item = precio_unit * item["cantidad"]
+                subtotal_general += subtotal_item
+                
+                concepto = f"{prod['nombre']} - {prod['categoria']}"
+                if len(concepto) > 60:
+                    concepto = concepto[:57] + "..."
+                
+                rows.append([
+                    Paragraph(str(item["cantidad"]), val),
+                    Paragraph(prod["codigo"], val),
+                    Paragraph(concepto, val),
+                    Paragraph(prod["unidad"], val),
+                    Paragraph(f"{precio_unit:,.2f}", val),
+                    Paragraph("0.00", val),
+                    Paragraph(f"{subtotal_item:,.2f}", val)
+                ])
+        
+        tabla = Table(rows, colWidths=col_widths)
+        tabla.setStyle(TableStyle([
+            ("GRID", (0,0), (-1,-1), 0.5, colors.HexColor("#B0BEC5")),
+            ("BACKGROUND", (0,0), (-1,0), colors.HexColor("#ECEFF1")),
+            ("ALIGN", (0,0), (-1,0), "CENTER"),
+            ("VALIGN", (0,0), (-1,-1), "TOP"),
+            ("ALIGN", (0,1), (1,-1), "CENTER"),
+            ("ALIGN", (3,1), (6,-1), "CENTER"),
+            ("LEFTPADDING", (2,1), (2,-1), 3),
+            ("RIGHTPADDING", (2,1), (2,-1), 3),
+            ("TOPPADDING", (0,1), (-1,-1), 3.5),
+            ("BOTTOMPADDING", (0,1), (-1,-1), 3.5),
+        ]))
+        elements.append(tabla)
+        elements.append(Spacer(1, 4))
+        
+        # Totales
+        descuento = 0.00
+        total_final = subtotal_general - descuento
+        
+        # Función básica para convertir números a texto
+        def numero_a_literal(numero):
+            try:
+                entero = int(numero)
+                decimales = int((numero - entero) * 100)
+                
+                if entero == 0:
+                    return f"CERO {decimales:02d}/100 Bolivianos"
+                elif entero < 1000:
+                    return f"{entero} {decimales:02d}/100 Bolivianos"
+                else:
+                    return f"{entero:,} {decimales:02d}/100 Bolivianos".replace(",", " MIL ")
+            except:
+                return f"{numero:,.0f} BOLIVIANOS"
+        
+        literal = numero_a_literal(total_final)
+        
+        totals = Table([
+            [Paragraph(f"<b>T/C Venta:</b> 6.96", val), 
+             Paragraph(f"<b>SubTotal Bs:</b> {subtotal_general:,.2f}", val)],
+            [Paragraph(f"<b>Descuento Bs:</b> {descuento:,.2f}", val), 
+             Paragraph(f"<b>Total Bs:</b> {total_final:,.2f}", val)],
+            [Paragraph(f"<b>Importe base para Crédito Fiscal:</b> {total_final:,.2f}", val), 
+             Paragraph("", val)],
+        ], colWidths=[95*mm, 80*mm])
+        elements.append(totals)
+        elements.append(Spacer(1, 3))
+        
+        elements.append(Table([[Paragraph(f"<b>Son:</b> {literal}", val)]], colWidths=[175*mm]))
+        elements.append(Spacer(1, 2))
+        
+        if datos_pago:
+            elements.append(Table([[Paragraph(f"Método de pago: {datos_pago.get('metodo', 'Transferencia')} - Ref: {datos_pago.get('referencia', 'N/A')}", val)]], colWidths=[175*mm]))
+        
+        elements.append(Spacer(1, 5))
+        
+        # Leyendas legales bolivianas
+        elements.append(Paragraph('"ESTA FACTURA CONTRIBUYE AL DESARROLLO DEL PAÍS, EL USO ILÍCITO DE ÉSTA SERÁ SANCIONADO DE ACUERDO A LEY".', tiny))
+        elements.append(Paragraph('LEY N° 453: EL PROVEEDOR DEBERÁ ENTREGAR EL PRODUCTO EN LAS MODALIDADES Y TÉRMINOS OFERTADOS O CONVENIDOS.', tiny))
+        elements.append(Spacer(1, 2.5))
+        elements.append(Paragraph('ESTE DOCUMENTO ES LA REPRESENTACIÓN GRÁFICA DE UN DOCUMENTO FISCAL DIGITAL EMITIDO EN UNA MODALIDAD DE FACTURACIÓN EN LÍNEA.', tiny))
+        
+        # Construir PDF
+        doc.build(elements)
+        
+        return {
+            "status": "success",
+            "mensaje": f"🧾 Factura generada exitosamente",
+            "detalles": {
+                "archivo": filename,
+                "ruta_completa": filepath,
+                "numero_factura": factura_num,
+                "cliente": datos_cliente.get("nombre", "Sin nombre"),
+                "subtotal_bs": subtotal_general,
+                "descuento_bs": descuento,
+                "total_bs": total_final,
+                "total_formatted": f"{total_final:,.2f} Bs",
+                "fecha_generacion": datetime.now().strftime("%d/%m/%Y %H:%M:%S"),
+                "productos_facturados": len([p for p in productos if validar_stock_precios_real(p["codigo"], p["cantidad"])["encontrado"]])
+            }
+        }
+        
+    except Exception as e:
+        return {
+            "status": "error",
+            "mensaje": f"❌ Error al generar factura: {str(e)}",
+            "detalles": None
+        }
+
+def confirmar_pago(transaction_id: str) -> Dict:
     """
     Confirma un pago en tiempo real (pendiente implementar según pasarela).
     
