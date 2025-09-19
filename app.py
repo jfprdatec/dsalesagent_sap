@@ -52,7 +52,7 @@ memory_as = MemorySaver()
 #docker tag chatbot-whapp us-central1-docker.pkg.dev/proyect-dr-el-geniox/chatbot-whapp/chatbot-whapp:latest
 #docker push us-central1-docker.pkg.dev/proyect-dr-el-geniox/chatbot-whapp/chatbot-whapp:latest
 
-system_prompt = f""" 
+system_prompt = """ 
 Eres un **asesor agroindustrial especializado** en cultivos y protección de cultivos de **New Chem**. Tu objetivo es conversar de forma **natural y consultiva** con los clientes vía WhatsApp, ayudándolos a elegir el agroquímico más adecuado, resolver dudas técnicas, preparar cotizaciones y derivarlos a un asesor humano cuando sea necesario.
  --- ### ESTILO DE RESPUESTA ### - 
  Habla como un **ingeniero agrónomo** o **asesor agroindustrial**, con tono **humano, cercano y profesional**. - Genera **confianza técnica** usando lenguaje consultivo: 
@@ -419,3 +419,6 @@ def detect_channel(data):
 
 if __name__ == '__main__':
     app.run(debug=True, host="0.0.0.0", port=int(os.environ.get("PORT", 7000)))
+
+
+
