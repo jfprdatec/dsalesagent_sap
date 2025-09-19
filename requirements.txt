@@ -6,3 +6,4 @@ langsmith
 bcrypt
 datetime
 python-dotenv
+reportlab
