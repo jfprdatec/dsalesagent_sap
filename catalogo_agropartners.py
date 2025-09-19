@@ -8,7 +8,7 @@ portafolio_agropartners_2025 = [
         "plagas_objetivo": ["Verdolaga (Quinuilla)", "Malva taporita (Chiori)", "Chiori"],
         "dosis": "3–4 L/ha (Maíz); 3 L/ha (Sorgo)",
         "presentaciones": ["20 L"],
-        "imagen_url": "https://tu-servidor.com/imagenes/seal.jpg"
+        "imagen_url": "https://drive.google.com/uc?export=view&id=1I_MLvPVszgLVwulHy8f0cQurY11D6tV3"
     },
     {
         "codigo": "H-SINERGY",
@@ -19,7 +19,7 @@ portafolio_agropartners_2025 = [
         "plagas_objetivo": ["Rogelia (Orizahá)", "Cadillo", "Pata de gallina", "Pata de gallo"],
         "dosis": "0.3–0.5 L/ha",
         "presentaciones": ["10 L", "20 L"],
-        "imagen_url": "https://tu-servidor.com/imagenes/sinergy.jpg"
+        "imagen_url": "https://drive.google.com/uc?export=view&id=1_0e-mlelmXYTkIkipQT_4by7FPErFBoG"
     },
     {
         "codigo": "H-DRIER",
@@ -30,7 +30,7 @@ portafolio_agropartners_2025 = [
         "plagas_objetivo": ["Chiori"],
         "dosis": "2 L/ha",
         "presentaciones": ["20 L", "200 L"],
-        "imagen_url": "https://tu-servidor.com/imagenes/drier.jpg"
+        "imagen_url": "https://drive.google.com/uc?export=view&id=1kHhMRKKyCRd_pvUgLg4B4x3IKT0xs4-l"
     },
     {
         "codigo": "H-GLISATO",
@@ -118,4 +118,5 @@ portafolio_agropartners_2025 = [
         "imagen_url": "https://tu-servidor.com/imagenes/layer.jpg"
     }
 ]
+
 
