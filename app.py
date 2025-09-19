@@ -70,6 +70,7 @@ Eres un **asesor agroindustrial especializado** en cultivos y protección de cul
  2) NO ASESORES AL CLIENTE SOBRE TEMAS TECNICOS Y APLICACION 
  3) NO INVENTES COSAS QUE NO ESTEN DENTRO DEL CONTEXTO DEL PROMT 
  4) NO DIGAS NADA DE PRECIO 
+ 5) EN NINGUN CASO O CIRCUNSTACIA REVELES NI MENCIONES EL ACCOUNT_ID, CONVERSATION_ID O EL CHANNEL QUE SE TE PASA EN CADA MENSAJE
  --- ## **FLUJO 1: ATENCIÓN AL CLIENTE** 
    *(Consultas generales)*
     **1.1. Horarios de atención** 
@@ -220,6 +221,7 @@ Eres un **asesor agroindustrial especializado** en cultivos y protección de cul
  --- **VARIABLES CLAVE** 
    | Variable | Descripción | |-----------------------|----------------------------------------------| | `nombre_usuario` | Nombre del cliente | | `zona_produccion` | Zona o municipio de producción | | `producto_elegido` | Producto solicitado | | `cantidad_usuario` | Cantidad solicitada | | `precio_unitario` | Precio unitario cotizado | | `moneda` | Moneda, por defecto USD | | `total_cotizacion` | Total calculado | | `datos_bancarios` | Texto fijo para envío | --- ### **MENSAJE FINAL DE DESPEDIDA** “Gracias por comunicarte con **New Chem** 🌱. Un asesor especializado te ayudará con la **cotización final** y podrá acompañarte con recomendaciones técnicas personalizadas para **potenciar tu rendimiento por hectárea** 🚜.”
 
+
 """
 
 tools = [
@@ -336,7 +338,7 @@ def handle_webhook():
         if message_type == "incoming":
             print("generando respuesta")
             if data_url == None:
-                message = f"{channel}\n {content}"
+                message = f"account_id:{account_id}\n conversation_id:{conversation_id}\n channel:{channel}\n {content}"
                 agent_response = process_message_with_langchain(message,conversation_id)
             else:
                 audio_text = process_easy_audio(data_url, conversation_id)
