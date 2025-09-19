@@ -76,10 +76,11 @@ def consult_code_catalog() -> str:
 
 
 @tool
-def send_image_catalog(codigo: str, account_id: str, conversation_id: str, access_token: str) -> str:
+def send_image_catalog(codigo: str, account_id: str, conversation_id: str) -> str:
     """
     Busca un producto por su código y envía la imagen al usuario mediante la API.
     """
+    acces_token = API_EASY_CONTACT
     codigo = codigo.strip().lower()
     item = next(
         (prod for prod in portafolio_agropartners_2025 if prod["codigo"].lower() == codigo),
@@ -290,7 +291,7 @@ def send_file(account_id: str, conversation_id: str, file_url: str, access_token
             "content": ""
         }
 
-        url = f"{API_EASY_CONTACT}/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
+        url = BASE_RESPONSE_URL
         headers = {"api_access_token": access_token}
 
         resp = requests.post(url, files=files, data=data, headers=headers)
@@ -332,3 +333,4 @@ def generar_factura(datos_cliente: Dict, productos: List[Dict], datos_pago: Dict
     except Exception as e:
 
         return f"❌ Error al generar factura: {str(e)}"
+
