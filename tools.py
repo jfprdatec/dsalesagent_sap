@@ -109,7 +109,6 @@ def armar_carrito(productos: List[str], cantidades: List[int]) -> str:
 
 # 5. Validación de stock y precios (simulado)
 @tool
-@tool
 def validar_stock_precios(codigo: str, cantidad: int) -> str:
     """
     Consulta real de disponibilidad de inventario y precios del catálogo.
@@ -301,4 +300,5 @@ def send_file(account_id: str, conversation_id: str, file_url: str, access_token
 
     except Exception as e:
         print("Error enviando el archivo:", e)
+
         return False
