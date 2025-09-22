@@ -12,7 +12,6 @@ from langgraph.checkpoint.memory import MemorySaver
 from langchain_core.messages import HumanMessage
 from tools import (
     saludo_inicial,
-    recopilar_datos,
     info_empresa,
     consult_code_catalog,
     send_image_catalog,

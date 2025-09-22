@@ -34,17 +34,6 @@ def saludo_inicial(nombre_cliente: str = None) -> str:
     return "👋 ¡Hola! Bienvenido a AgroPartners. ¿En qué podemos ayudarte hoy?"
 
 
-# 2. Recopilación de datos
-@tool
-def recopilar_datos(nombre: str = None, ciudad: str = None, zona: str = None, cultivo: str = None) -> str:
-    """
-    Captura dinámica de nombre, ciudad, zona y cultivo.
-    """
-    if all([nombre, ciudad, zona, cultivo]):
-        return f"✅ Datos registrados: Nombre: {nombre}, Ciudad: {ciudad}, Zona: {zona}, Cultivo: {cultivo}."
-    return "Por favor proporcione nombre, ciudad, zona y cultivo para continuar."
-
-
 # 2.1 Información de la empresa
 @tool
 def info_empresa() -> str:
@@ -269,26 +258,15 @@ def confirmar_orden(cliente: str, productos: List[str], cantidades: List[int]) -
 # 13. envío de pdf catálogo
 
 @tool
-def send_pdf_catalog(account_id: str, conversation_id: str, access_token: str) -> str:
+def send_pdf_catalog(account_id: str, conversation_id: str) -> str:
     """
     Envía el catálogo PDF completo al usuario mediante EasyContact.
     """
     pdf_url = "https://drive.google.com/file/d/1Qdh9QTzN91EmdCXcYYxhuVW620DJaTTi/view?usp=drive_link"
 
-    response_url = BASE_RESPONSE_URL.format(account_id=account_id, conversation_id=conversation_id)
-    headers = {
-        "api_access_token": access_token,
-        "Content-type": "application/json"
-    }
+    success = send_file(account_id, conversation_id, pdf_url, API_EASY_CONTACT)
 
-    response_body = {
-        "content": pdf_url,
-        "message_type": "outgoing",
-        "content_type": "file"
-    }
-
-    r = requests.post(response_url, headers=headers, json=response_body)
-    if r.status_code == 200:
+    if success:
         return "📄 Te envié el catálogo completo de productos."
     else:
         return "❌ No pude enviarte el catálogo, intenta más tarde."
