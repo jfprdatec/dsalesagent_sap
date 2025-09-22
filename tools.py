@@ -63,22 +63,33 @@ def info_empresa() -> str:
 @tool
 def consult_code_catalog() -> str:
     """
-    Devuelve los productos del catálogo de AgroPartners con su código, nombre, marca y modelo.
+    Devuelve los productos del catálogo de AgroPartners con su código, nombre, categoría, descripción,
+    cultivos, plagas objetivo, dosis, presentaciones e imagen. 
+    Cuando pidan el catálogo o información de un producto, llama a esta función.
     """
     if not portafolio_agropartners_2025:
         return "⚠️ Aún no tengo artículos en el catálogo."
 
-    lista = "\n".join([
-        f"- Código: {item['codigo']} | {item['nombre']} | Marca: {item['marca']} | Modelo: {item['modelo']}"
+    lista = "\n\n".join([
+        (
+            f"📌 Código: {item['codigo']}\n"
+            f"🔹 Nombre: {item['nombre']}\n"
+            f"🏷️ Categoría: {item['categoria']}\n"
+            f"📝 Descripción: {item['descripcion']}\n"
+            f"🌱 Cultivos: {', '.join(item['cultivos'])}\n"
+            f"🐛 Plagas objetivo: {', '.join(item['plagas_objetivo'])}\n"
+            f"💧 Dosis: {item['dosis']}\n"
+            f"📦 Presentaciones: {', '.join(item['presentaciones'])}\n"
+            f"🖼️ Imagen: {item['imagen_url']}"
+        )
         for item in portafolio_agropartners_2025
     ])
-    return f"📑 Catálogo de AgroPartners:\n{lista}"
-
+    return f"📑 Catálogo de AgroPartners:\n\n{lista}"
 
 @tool
 def send_image_catalog(codigo: str, account_id: str, conversation_id: str) -> str:
     """
-    Busca un producto por su código y envía la imagen al usuario mediante la API.
+    Busca un producto por su código y envía la imagen al usuario mediante la API. Cuando el usuario pida una imagen llama a esta funcion.
     """
     acces_token = API_EASY_CONTACT
     codigo = codigo.strip().lower()
