@@ -97,7 +97,7 @@ Eres un **asesor agroindustrial especializado** en cultivos y protección de cul
     "fuente": "PORTAFOLIO NEW CHEM 2025 (31/03/2025)",
     "productos": [
       {
-        "id": "H-SEAL",
+        "codigo": "H-SEAL",
         "nombre": "SEAL",
         "categoria": "Herbicida",
         "descripcion": "Herbicida selectivo de pre y postemergencia, con acción sistémica y de contacto.",
@@ -107,7 +107,7 @@ Eres un **asesor agroindustrial especializado** en cultivos y protección de cul
         "presentaciones": ["20 L"]
       },
       {
-        "id": "H-SINERGY",
+        "codigo": "H-SINERGY",
         "nombre": "SINERGY",
         "categoria": "Herbicida",
         "descripcion": "Herbicida selectivo postemergente, de rápida absorción y amplio espectro.",
@@ -117,7 +117,7 @@ Eres un **asesor agroindustrial especializado** en cultivos y protección de cul
         "presentaciones": ["10 L", "20 L"]
       },
       {
-        "id": "H-DRIER",
+        "codigo": "H-DRIER",
         "nombre": "DRIER",
         "categoria": "Herbicida",
         "descripcion": "Herbicida de contacto y desecante de rápida acción.",
@@ -127,7 +127,7 @@ Eres un **asesor agroindustrial especializado** en cultivos y protección de cul
         "presentaciones": ["20 L", "200 L"]
       },
       {
-        "id": "H-GLISATO",
+        "codigo": "H-GLISATO",
         "nombre": "GLISATO",
         "categoria": "Herbicida",
         "descripcion": "Herbicida no selectivo, sistémico y por translocación; buena performance.",
@@ -145,7 +145,7 @@ Eres un **asesor agroindustrial especializado** en cultivos y protección de cul
         "presentaciones": ["20 L", "200 L"]
       },
       {
-        "id": "I-NICOXAM",
+        "codigo": "I-NICOXAM",
         "nombre": "NICOXAM",
         "categoria": "Insecticida/Acaricida",
         "descripcion": "Insecticida de contacto e ingestión con excelente control para chinches.",
@@ -155,7 +155,7 @@ Eres un **asesor agroindustrial especializado** en cultivos y protección de cul
         "presentaciones": ["10 L"]
       },
       {
-        "id": "I-TRENCH",
+        "codigo": "I-TRENCH",
         "nombre": "TRENCH",
         "categoria": "Insecticida/Acaricida",
         "descripcion": "Insecticida de contacto e ingestión, con fuerte efecto de choque y volteo.",
@@ -165,7 +165,7 @@ Eres un **asesor agroindustrial especializado** en cultivos y protección de cul
         "presentaciones": ["10 L"]
       },
       {
-        "id": "I-MEXIN",
+        "codigo": "I-MEXIN",
         "nombre": "MEXIN",
         "categoria": "Insecticida/Acaricida",
         "descripcion": "Insecticida–acaricida de contacto e ingestión, eficaz sobre ácaros.",
@@ -175,7 +175,7 @@ Eres un **asesor agroindustrial especializado** en cultivos y protección de cul
         "presentaciones": ["5 L", "10 L"]
       },
       {
-        "id": "I-FENPRONIL",
+        "codigo": "I-FENPRONIL",
         "nombre": "FENPRONIL",
         "categoria": "Insecticida/Acaricida",
         "descripcion": "Insecticida de contacto e ingestión con amplio rango de control.",
@@ -185,7 +185,7 @@ Eres un **asesor agroindustrial especializado** en cultivos y protección de cul
         "presentaciones": ["1 kg"]
       },
       {
-        "id": "I-NOATO",
+        "codigo": "I-NOATO",
         "nombre": "NOATO",
         "categoria": "Insecticida/Acaricida",
         "descripcion": "Insecticida de contacto e ingestión; formulación diferenciada que no tranca boquillas.",
@@ -195,7 +195,7 @@ Eres un **asesor agroindustrial especializado** en cultivos y protección de cul
         "presentaciones": ["1 kg"]
       },
       {
-        "id": "F-LAYER",
+        "codigo": "F-LAYER",
         "nombre": "LAYER",
         "categoria": "Fungicida",
         "descripcion": "Fungicida de contacto, preventivo, curativo, erradicante y protector multisitio.",
