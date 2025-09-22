@@ -97,6 +97,10 @@ def send_image_catalog(codigo: str, account_id: str, conversation_id: str) -> st
     else:
         return f"❌ Lo siento, pero tuve problemas al compartir la imagen de **{item['nombre']}**. Si necesitas información de otro artículo, coméntamelo por favor."
 
+
+
+
+
 # 4. Armado de carrito
 @tool
 def armar_carrito(productos: List[str], cantidades: List[int]) -> str:
@@ -266,44 +270,6 @@ def send_pdf_catalog(account_id: str, conversation_id: str, access_token: str) -
         return "❌ No pude enviarte el catálogo, intenta más tarde."
 
 
-def send_file(account_id: str, conversation_id: str, file_url: str, access_token: str) -> bool:
-    """
-    Descarga la imagen desde file_url y la envía a la conversación mediante la API de Easy Contact.
-    """
-    try:
-        # Descargar el archivo temporalmente
-        response = requests.get(file_url, stream=True)
-        response.raise_for_status()
-        
-        mime_type = response.headers.get("content-type", "image/png")
-        ext = mime_type.split("/")[-1] if "/" in mime_type else "png"
-
-        with tempfile.NamedTemporaryFile(suffix=f".{ext}", delete=False) as tmp_file:
-            for chunk in response.iter_content(chunk_size=8192):
-                tmp_file.write(chunk)
-            tmp_file_path = tmp_file.name
-
-        # Preparar form-data
-        files = {"attachments[]": (os.path.basename(tmp_file_path), open(tmp_file_path, "rb"), mime_type)}
-        data = {
-            "message_type": "outgoing",
-            "content_type": "text",
-            "content": ""
-        }
-
-        url = BASE_RESPONSE_URL
-        headers = {"api_access_token": access_token}
-
-        resp = requests.post(url, files=files, data=data, headers=headers)
-        resp.raise_for_status()
-
-        os.remove(tmp_file_path)
-        return True
-
-    except Exception as e:
-        print("Error enviando el archivo:", e)
-        return False
-    
 @tool
 def generar_factura(datos_cliente: Dict, productos: List[Dict], datos_pago: Dict = None) -> str:
     """
@@ -334,3 +300,60 @@ def generar_factura(datos_cliente: Dict, productos: List[Dict], datos_pago: Dict
 
         return f"❌ Error al generar factura: {str(e)}"
 
+
+def send_file(account_id: int, conversation_id: int, image_url: str, access_token: str):
+    """
+    Envía una imagen como mensaje en Chatwoot.
+    """
+    url = f"https://easycontact.top/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
+
+    headers = {
+        "api_access_token": access_token
+    }
+
+    try:
+        print("🌐 Descargando imagen desde:", image_url)
+        # Descargar imagen remota
+        response = requests.get(image_url, stream=True)
+        response.raise_for_status()
+
+        # Detectar MIME y extensión
+        mime_type = response.headers.get("Content-Type", "image/png")  # por defecto png
+        extension = mimetypes.guess_extension(mime_type) or ".png"
+        file_name = f"img-{uuid.uuid4()}{extension}"
+
+        # Guardar temporalmente
+        with tempfile.NamedTemporaryFile(delete=False, suffix=extension) as tmp_file:
+            for chunk in response.iter_content(1024):
+                tmp_file.write(chunk)
+            tmp_path = tmp_file.name
+
+        print("📂 Imagen temporal guardada:", tmp_path)
+
+        # Preparar multipart form
+        data = {
+            "message_type": "outgoing",
+            "content_type": "text",
+            "content": ""
+        }
+        files = {
+            "attachments[]": (file_name, open(tmp_path, "rb"), mime_type)
+        }
+
+        print("📨 Enviando la imagen al chat...")
+        res = requests.post(url, headers=headers, data=data, files=files)
+
+        # Eliminar archivo temporal
+        os.remove(tmp_path)
+        print("🗑️ Imagen temporal eliminada")
+
+        if res.status_code == 200:
+            print("✅ Imagen enviada correctamente:", res.json())
+            return True
+        else:
+            print(f"❌ Error {res.status_code}: {res.text}")
+            return False
+
+    except Exception as e:
+        print("❌ Error al enviar la imagen:", str(e))
+        return False
