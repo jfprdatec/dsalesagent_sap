@@ -114,7 +114,7 @@ def send_image_catalog(codigo: str, account_id: str, conversation_id: str) -> st
     #if not item:
     #    return "❌ Lo siento, no pude encontrar la imagen que solicitas. Si necesitas información de otro artículo, coméntamelo por favor."
 
-    success = send_file(account_id, conversation_id, item["imagen_url"],, access_token)
+    success = send_file(account_id, conversation_id, item["imagen_url"], access_token)
 
     if success:
         return f"🖼️ Encontré la foto de **{item['nombre']}**. Si necesitas más información házmelo saber."
@@ -361,5 +361,6 @@ def send_file(account_id: int, conversation_id: int, image_url: str, access_toke
 
     except Exception:
         return False
+
 
 
