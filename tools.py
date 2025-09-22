@@ -144,9 +144,9 @@ def generar_cotizacion(account_id:str, conversation_id:str, datos_cliente: Dict,
             )
             
             if exito_envio:
-                print("✅ Factura enviada correctamente")
+                print("✅ Cotizacion enviada correctamente")
             else:
-                print("❌ Error al enviar la factura")
+                print("❌ Error al enviar la cotizacion")
 
             
             return (f"📄 {resultado['mensaje']}\n"
@@ -264,11 +264,11 @@ def send_pdf_catalog(account_id: str, conversation_id: str) -> str:
 @tool
 def generar_factura_t(account_id: str, conversation_id: str, datos_cliente: Dict, productos: List[Dict], datos_pago: Dict = None) -> str:
     """
-    Genera una factura profesional en PDF para AgroPartners.
+    Genera una factura profesional en PDF para AgroPartners. Esto se envía al cliente una vez confirmado el pago.
     
     Args:
-        account_id: ID de la cuenta de Easy Contact, esta antes del mensaje.
-        conversation_id: ID de la conversación en Easy , esta en la parte superior antes del mensaje.
+        account_id: ID de la cuenta, esta antes del mensaje.
+        conversation_id: ID de la conversación, esta en la parte superior antes del mensaje.
         datos_cliente: {"nombre": "", "nit": "", "direccion": "", "telefono": "", "email": ""}
         productos: [{"codigo": "", "cantidad": 0}]
         datos_pago: {"metodo": "transferencia", "referencia": "", "fecha_pago": ""}
