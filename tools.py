@@ -120,7 +120,7 @@ def validar_stock_precios(codigo: str, cantidad: int) -> str:
 @tool
 def generar_cotizacion(account_id:str, conversation_id:str, datos_cliente: Dict, productos: List[Dict]) -> str:
     """
-    Genera un documento PDF de cotización profesional con datos reales. se llama a esta funcion una vez confirmada la cotización rápida.
+    Genera un documento PDF de cotización profesional con datos reales. Se llama a esta funcion una vez confirmados los productos.
     
     Args:
         account_id: ID de la cuenta de Easy Contact, esta antes del mensaje.
@@ -392,7 +392,7 @@ def send_local_file(account_id: int, conversation_id: int, local_path: str, acce
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
 
-        return res.status_code == 200
+        return res.status_code in (200, 201)
 
     except Exception as e:
         print("Error al enviar archivo local:", str(e))
