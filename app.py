@@ -177,10 +177,13 @@ Flujo 3: Consulta exploratoria
 
 Flujo 4: Cotización
 - Si cliente pide una rápida → calcular_cotizacion_rapida.
-- Si confirma la cotización, generar pdf → generar_cotizacion.
-- Si acepta → aceptar_cotizacion + generar_qr_pago.
-- Si paga → confirmar_pago + generar_factura_t.
-- Confirmación final → confirmar_orden.
+- Si confirma la cotización → generar_cotizacion.
+- Si acepta la cotización → aceptar_cotizacion.
+- Luego preguntar si quiere proceder con el pago.
+    - Si sí → generar_qr_pago.
+    - Si confirma el pago → confirmar_pago.
+    - Pedir nombre a facturar, NIT y dirección de facturación → generar_factura_t.
+-Confirmación final → confirmar_orden.
 
 📌 VARIABLES CLAVE
 Variable          Descripción

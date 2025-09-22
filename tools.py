@@ -150,7 +150,6 @@ def generar_cotizacion(account_id:str, conversation_id:str, datos_cliente: Dict,
 
             
             return (f"📄 {resultado['mensaje']}\n"
-                   f"📁 Archivo: {detalles['archivo']}\n"
                    f"🏢 Cliente: {detalles['cliente']}\n"
                    f"📋 N° Cotización: {detalles['numero_cotizacion']}\n"
                    f"📦 Productos cotizados: {detalles['productos_cotizados']}/{detalles['productos_solicitados']}\n"
@@ -176,7 +175,7 @@ def aceptar_cotizacion(confirmacion: str) -> str:
 
 # 10. Pasarela de pago (simulada)
 @tool
-def generar_qr_pago(monto: float, account_id:str,conversation_id:str ,referencia: str = None,) -> str:
+def generar_qr_pago_t(monto: float, account_id:str,conversation_id:str ,referencia: str = None,) -> str:
     """
     Genera un QR de pago real. Cuando el cliente acepte la cotización, llama a esta función, No puede ejecutarse a menos que se haya hecho antes una cotización.
     args:
@@ -202,7 +201,7 @@ def generar_qr_pago(monto: float, account_id:str,conversation_id:str ,referencia
     else:
         print("❌ Error al enviar qr")
     
-    if resultado["status"] == "pending_implementation":
+    if resultado["status"] == "success":
         detalles = resultado["detalles"]
         return (f"🚧 {resultado['mensaje']}\n"
                f"💰 Monto: {detalles['monto_bs']:,.2f} Bs\n"
