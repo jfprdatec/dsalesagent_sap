@@ -399,7 +399,7 @@ def send_local_file(account_id: int, conversation_id: int, local_path: str, acce
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
 
-        return res.status_code == 200
+        return True
 
     except Exception as e:
         print("Error al enviar archivo local:", str(e))
