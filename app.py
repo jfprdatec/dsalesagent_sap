@@ -109,7 +109,6 @@ Eres un **asesor agroindustrial especializado** en cultivos y protección de cul
 
 tools = [
     saludo_inicial,
-    recopilar_datos,
     info_empresa,
     consult_code_catalog,
     send_image_catalog,
@@ -117,7 +116,6 @@ tools = [
     validar_stock_precios,
     generar_cotizacion,
     calcular_cotizacion_rapida,
-    enviar_cotizacion,
     aceptar_cotizacion,
     generar_qr_pago,
     confirmar_pago,
