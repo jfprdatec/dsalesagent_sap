@@ -120,7 +120,7 @@ def validar_stock_precios(codigo: str, cantidad: int) -> str:
 @tool
 def generar_cotizacion(account_id:str, conversation_id:str, datos_cliente: Dict, productos: List[Dict]) -> str:
     """
-    Genera un documento PDF de cotización profesional con datos reales. Se llama a esta funcion una vez confirmados los productos.
+    Genera un documento PDF de cotización profesional con datos reales. Se llama a esta funcion una vez el usuario da su confirmacion en la cotización rápida.
     
     Args:
         account_id: ID de la cuenta de Easy Contact, esta antes del mensaje.
@@ -176,11 +176,31 @@ def aceptar_cotizacion(confirmacion: str) -> str:
 
 # 10. Pasarela de pago (simulada)
 @tool
-def generar_qr_pago(monto: float, referencia: str = None) -> str:
+def generar_qr_pago(monto: float, account_id:str,conversation_id:str ,referencia: str = None,) -> str:
     """
-    Genera un QR de pago real. Cuando el cliente acepte la cotización, llama a esta función.
+    Genera un QR de pago real. Cuando el cliente acepte la cotización, llama a esta función, No puede ejecutarse a menos que se haya hecho antes una cotización.
+    args:
+        monto: Monto total a pagar en Bolivianos. Sacalo de la cotización generada.
+        referencia: Opcional, referencia de pago o ID de la cotización.
+        account_id: ID de la cuenta de Easy Contact, esta antes del mensaje.
+        conversation_id: ID de la conversación en Easy Contact, esta en la parte superior antes del mensaje.
     """
     resultado = generar_qr_pago(monto, referencia)
+
+    filepath = resultado["detalles"]["ruta_completa"]  # Aquí está el PDF generado
+            
+            # 2. Enviar el archivo usando send_file
+    exito_envio = send_local_file(
+        account_id,
+        conversation_id,
+        filepath,   # O si necesitas subirlo primero a un servidor accesible, usar esa URL
+        access_token="3HEfwgZ9EQoRLJrkmCtUf4rY"
+    )
+    
+    if exito_envio:
+        print("✅ qr enviado correctamente")
+    else:
+        print("❌ Error al enviar qr")
     
     if resultado["status"] == "pending_implementation":
         detalles = resultado["detalles"]
@@ -195,7 +215,9 @@ def generar_qr_pago(monto: float, referencia: str = None) -> str:
 @tool
 def confirmar_pago(transaccion_id: str) -> str:
     """
-    Procesa y confirma un pago en tiempo real (pendiente implementar según pasarela).
+    Si el usuario indica que ya se hizo el pago, despues de que le fueron mandados el qr o datos de empresa.
+    args:
+        transaccion_id: ID de la transacción que se obtuvo al generar el QR de pago.
     """
     resultado = confirmar_pago(transaccion_id)
     
