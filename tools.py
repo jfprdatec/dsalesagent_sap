@@ -101,8 +101,8 @@ def send_image_catalog(codigo: str, account_id: str, conversation_id: str) -> st
     )
     print(item)
 
-    #if not item:
-    #    return "❌ Lo siento, no pude encontrar la imagen que solicitas. Si necesitas información de otro artículo, coméntamelo por favor."
+    if not item:
+        return "❌ Lo siento, no pude encontrar la imagen que solicitas. Si necesitas información de otro artículo, coméntamelo por favor."
 
     success = send_file(account_id, conversation_id, item["imagen_url"], access_token)
 
@@ -110,21 +110,6 @@ def send_image_catalog(codigo: str, account_id: str, conversation_id: str) -> st
         return f"🖼️ Encontré la foto de **{item['nombre']}**. Si necesitas más información házmelo saber."
     else:
         return f"❌ Lo siento, pero tuve problemas al compartir la imagen de **{item['nombre']}**. Si necesitas información de otro artículo, coméntamelo por favor."
-
-
-
-
-
-# 4. Armado de carrito
-@tool
-def armar_carrito(productos: List[str], cantidades: List[int]) -> str:
-    """
-    Construye un carrito en base a productos y cantidades seleccionadas.
-    """
-    if len(productos) != len(cantidades):
-        return "⚠️ Error: la cantidad de productos y cantidades no coincide."
-    carrito = "\n".join([f"- {p}: {c} unidades" for p, c in zip(productos, cantidades)])
-    return f"🛒 Tu carrito:\n{carrito}"
 
 
 # 5. Validación de stock y precios (simulado)
@@ -255,7 +240,7 @@ def send_pdf_catalog(account_id: str, conversation_id: str) -> str:
     """
     Envía el catálogo PDF completo al usuario mediante EasyContact.
     """
-    pdf_url = "https://drive.google.com/file/d/1Qdh9QTzN91EmdCXcYYxhuVW620DJaTTi/view?usp=drive_link"
+    pdf_url = "https://drive.google.com/uc?export=download&id=1Qdh9QTzN91EmdCXcYYxhuVW620DJaTTi"
 
     success = send_file(account_id, conversation_id, pdf_url, API_EASY_CONTACT)
 
