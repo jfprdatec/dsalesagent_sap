@@ -147,7 +147,7 @@ def generar_cotizacion(account_id:str, conversation_id:str, datos_cliente: Dict,
             exito_envio = send_local_file(
                 account_id,
                 conversation_id,
-                file_url=filepath,   # O si necesitas subirlo primero a un servidor accesible, usar esa URL
+                filepath,   # O si necesitas subirlo primero a un servidor accesible, usar esa URL
                 access_token="3HEfwgZ9EQoRLJrkmCtUf4rY"
             )
             
@@ -292,7 +292,7 @@ def generar_factura_t(account_id: str, conversation_id: str, datos_cliente: Dict
             exito_envio = send_local_file(
                 account_id,
                 conversation_id,
-                file_url=filepath,   # O si necesitas subirlo primero a un servidor accesible, usar esa URL
+                filepath,   # O si necesitas subirlo primero a un servidor accesible, usar esa URL
                 access_token="3HEfwgZ9EQoRLJrkmCtUf4rY"
             )
             
