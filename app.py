@@ -18,7 +18,6 @@ from tools import (
     armar_carrito,
     validar_stock_precios,
     generar_cotizacion,
-    enviar_cotizacion,
     aceptar_cotizacion,
     generar_qr_pago,
     calcular_cotizacion_rapida,
