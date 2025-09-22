@@ -213,6 +213,7 @@ def calcular_cotizacion_rapida(productos: List[Dict]) -> str:
     """
     Calcula un resumen rápido de cotización sin generar PDF.
     Útil para dar estimaciones rápidas al cliente.
+    Llama a esta función cuando el usuario pida una cotización. una vez confirmada, se llama a generar_cotizacion.
     """
     try:
         resumen = calcular_resumen_cotizacion(productos)
