@@ -128,7 +128,7 @@ def validar_stock_precios(codigo: str, cantidad: int) -> str:
 @tool
 def generar_cotizacion(account_id:str, conversation_id:str, datos_cliente: Dict, productos: List[Dict]) -> str:
     """
-    Genera un documento PDF de cotización profesional con datos reales.
+    Genera un documento PDF de cotización profesional con datos reales. se llama a esta funcion una vez confirmada la cotización rápida.
     
     Args:
         account_id: ID de la cuenta de Easy Contact, esta antes del mensaje.
