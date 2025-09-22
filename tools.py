@@ -5,6 +5,7 @@ import requests
 
 import os
 import tempfile
+import uuid
 
 from functions import (
     validar_stock_precios_real,
