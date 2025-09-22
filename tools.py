@@ -102,7 +102,7 @@ def send_image_catalog(codigo: str, account_id: str, conversation_id: str) -> st
         - ID único de la conversación en la cuenta.
         - Se encuentra en la parte superior antes del mensaje.
     """
-    access_token = API_EASY_CONTACT
+    access_token = "3HEfwgZ9EQoRLJrkmCtUf4rY"
     codigo = codigo.strip().lower()
     item = next(
         (prod for prod in portafolio_agropartners_2025 if prod["codigo"].lower() == codigo),
@@ -110,10 +110,10 @@ def send_image_catalog(codigo: str, account_id: str, conversation_id: str) -> st
     )
     print(item)
 
-    if not item:
-        return "❌ Lo siento, no pude encontrar la imagen que solicitas. Si necesitas información de otro artículo, coméntamelo por favor."
+    #if not item:
+    #    return "❌ Lo siento, no pude encontrar la imagen que solicitas. Si necesitas información de otro artículo, coméntamelo por favor."
 
-    success = send_file(account_id, conversation_id, item["imagen_url"], access_token)
+    success = send_file(account_id, conversation_id, "https://drive.google.com/uc?export=view&id=1I_MLvPVszgLVwulHy8f0cQurY11D6tV3", access_token)
 
     if success:
         return f"🖼️ Encontré la foto de **{item['nombre']}**. Si necesitas más información házmelo saber."
