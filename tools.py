@@ -24,16 +24,6 @@ BASE_RESPONSE_URL = "https://easycontact.top/api/v1/accounts/{account_id}/conver
 from catalogo_agropartners import portafolio_agropartners_2025
 
 
-# 1. Saludo inicial
-@tool
-def saludo_inicial(nombre_cliente: str = None) -> str:
-    """
-    Envía un mensaje de bienvenida automático en WhatsApp y Web.
-    """
-    if nombre_cliente:
-        return f"👋 ¡Hola {nombre_cliente}! Bienvenido a AgroPartners. ¿En qué podemos ayudarte hoy?"
-    return "👋 ¡Hola! Bienvenido a AgroPartners. ¿En qué podemos ayudarte hoy?"
-
 
 # 2.1 Información de la empresa
 @tool
@@ -399,7 +389,7 @@ def send_local_file(account_id: int, conversation_id: int, local_path: str, acce
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
 
-        return True
+        return res.status_code == 200
 
     except Exception as e:
         print("Error al enviar archivo local:", str(e))
