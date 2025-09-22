@@ -96,11 +96,11 @@ def send_image_catalog(codigo: str, account_id: str, conversation_id: str) -> st
 
     account_id : str
         - ID de la cuenta de Easy Contact donde se está atendiendo la conversación.
-        - Lo entrega tu sistema externo (ej: Chatwoot).
+        - Se encuentra en la parte superior antes del mensaje
 
     conversation_id : str
         - ID único de la conversación en la cuenta.
-        - También lo entrega tu sistema externo.
+        - Se encuentra en la parte superior antes del mensaje.
     """
     access_token = API_EASY_CONTACT
     codigo = codigo.strip().lower()
