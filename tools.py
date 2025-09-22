@@ -117,7 +117,8 @@ def send_image_catalog(codigo: str, account_id: str, conversation_id: str) -> st
 def validar_stock_precios(codigo: str, cantidad: int) -> str:
     """
     Consulta real de disponibilidad de inventario y precios del catálogo.
-    Utiliza datos reales de stock y precios en Bolivianos.
+    Utiliza datos reales de stock y precios en Bolivianos. Cuando el usuario pida stock o precios, o quiera comprar cierta cantidad de porductos llama a esta función.
+    Despues de validar stock y precios, se puede proceder a generar la cotización.
     """
     resultado = validar_stock_precios_real(codigo, cantidad)
     return resultado["message"]
@@ -125,11 +126,13 @@ def validar_stock_precios(codigo: str, cantidad: int) -> str:
 
 # 7. Generación de cotización (simulada)
 @tool
-def generar_cotizacion(datos_cliente: Dict, productos: List[Dict]) -> str:
+def generar_cotizacion(account_id:str, conversation_id:str, datos_cliente: Dict, productos: List[Dict]) -> str:
     """
     Genera un documento PDF de cotización profesional con datos reales.
     
     Args:
+        account_id: ID de la cuenta de Easy Contact, esta antes del mensaje.
+        conversation_id: ID de la conversación en Easy Contact, esta en la parte superior antes del mensaje
         datos_cliente: {"nombre": "", "zona": "", "telefono": "", "email": ""}
         productos: [{"codigo": "", "cantidad": 0, "observaciones": ""}]
     """
@@ -138,6 +141,22 @@ def generar_cotizacion(datos_cliente: Dict, productos: List[Dict]) -> str:
         
         if resultado["status"] == "success":
             detalles = resultado["detalles"]
+            filepath = resultado["detalles"]["ruta_completa"]  # Aquí está el PDF generado
+            
+            # 2. Enviar el archivo usando send_file
+            exito_envio = send_local_file(
+                account_id,
+                conversation_id,
+                file_url=filepath,   # O si necesitas subirlo primero a un servidor accesible, usar esa URL
+                access_token="3HEfwgZ9EQoRLJrkmCtUf4rY"
+            )
+            
+            if exito_envio:
+                print("✅ Factura enviada correctamente")
+            else:
+                print("❌ Error al enviar la factura")
+
+            
             return (f"📄 {resultado['mensaje']}\n"
                    f"📁 Archivo: {detalles['archivo']}\n"
                    f"🏢 Cliente: {detalles['cliente']}\n"
@@ -251,30 +270,52 @@ def send_pdf_catalog(account_id: str, conversation_id: str) -> str:
 
 
 @tool
-def generar_factura(datos_cliente: Dict, productos: List[Dict], datos_pago: Dict = None) -> str:
+def generar_factura_t(account_id: str, conversation_id: str, datos_cliente: Dict, productos: List[Dict], datos_pago: Dict = None) -> str:
     """
     Genera una factura profesional en PDF para AgroPartners.
     
     Args:
+        account_id: ID de la cuenta de Easy Contact, esta antes del mensaje.
+        conversation_id: ID de la conversación en Easy , esta en la parte superior antes del mensaje.
         datos_cliente: {"nombre": "", "nit": "", "direccion": "", "telefono": "", "email": ""}
         productos: [{"codigo": "", "cantidad": 0}]
         datos_pago: {"metodo": "transferencia", "referencia": "", "fecha_pago": ""}
     """
     try:
         resultado = generar_factura(datos_cliente, productos, datos_pago)
+
         
         if resultado["status"] == "success":
-            detalles = resultado["detalles"]
-            return (f"🧾 {resultado['mensaje']}\n"
-                   f"📄 Archivo: {detalles['archivo']}\n"
-                   f"📋 N° Factura: {detalles['numero_factura']}\n"
-                   f"🏢 Cliente: {detalles['cliente']}\n"
-                   f"📦 Productos facturados: {detalles['productos_facturados']}\n"
-                   f"💰 Subtotal: {detalles['subtotal_bs']:,.2f} Bs\n"
-                   f"💵 Total: {detalles['total_formatted']}\n"
-                   f"📅 Generado: {detalles['fecha_generacion']}")
+            filepath = resultado["detalles"]["ruta_completa"]  # Aquí está el PDF generado
+            
+            # 2. Enviar el archivo usando send_file
+            exito_envio = send_local_file(
+                account_id,
+                conversation_id,
+                file_url=filepath,   # O si necesitas subirlo primero a un servidor accesible, usar esa URL
+                access_token="3HEfwgZ9EQoRLJrkmCtUf4rY"
+            )
+            
+            if exito_envio:
+                print("✅ Factura enviada correctamente")
+            else:
+                print("❌ Error al enviar la factura")
         else:
-            return resultado["mensaje"]
+            print("❌ Error al generar factura:", resultado["mensaje"])
+        
+        
+        # if resultado["status"] == "success":
+        #     detalles = resultado["detalles"]
+        #     return (f"🧾 {resultado['mensaje']}\n"
+        #            f"📄 Archivo: {detalles['archivo']}\n"
+        #            f"📋 N° Factura: {detalles['numero_factura']}\n"
+        #            f"🏢 Cliente: {detalles['cliente']}\n"
+        #            f"📦 Productos facturados: {detalles['productos_facturados']}\n"
+        #            f"💰 Subtotal: {detalles['subtotal_bs']:,.2f} Bs\n"
+        #            f"💵 Total: {detalles['total_formatted']}\n"
+        #            f"📅 Generado: {detalles['fecha_generacion']}")
+        # else:
+        #     return resultado["mensaje"]
             
     except Exception as e:
 
@@ -325,6 +366,43 @@ def send_file(account_id: int, conversation_id: int, file_url: str, access_token
 
     except Exception as e:
         print("Error al enviar archivo:", str(e))
+        return False
+
+
+def send_local_file(account_id: int, conversation_id: int, local_path: str, access_token: str) -> bool:
+    """
+    Envía un archivo local a Chatwoot / Easy Contact usando /app/tmp y nombres únicos.
+    """
+    import shutil
+
+    url = f"https://easycontact.top/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
+    headers = {"api_access_token": access_token}
+
+    try:
+        # Detectar MIME y extensión
+        mime_type, _ = mimetypes.guess_type(local_path)
+        if not mime_type:
+            mime_type = "application/octet-stream"
+
+        # Copiar archivo a tmp con nombre único
+        tmp_path = f"/app/tmp/{uuid.uuid4()}{os.path.splitext(local_path)[1]}"
+        shutil.copy(local_path, tmp_path)
+
+        # Preparar multipart form
+        file_name = os.path.basename(tmp_path)
+        data = {"message_type": "outgoing", "content_type": "text", "content": ""}
+        with open(tmp_path, "rb") as f:
+            files = {"attachments[]": (file_name, f, mime_type)}
+            res = requests.post(url, headers=headers, data=data, files=files)
+
+        # Eliminar temporal
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+
+        return res.status_code == 200
+
+    except Exception as e:
+        print("Error al enviar archivo local:", str(e))
         return False
 
 
