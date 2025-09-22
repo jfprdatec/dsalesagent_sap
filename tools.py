@@ -47,6 +47,7 @@ def consult_code_catalog() -> str:
     Devuelve los productos del catálogo de AgroPartners con su código, nombre, categoría, descripción,
     cultivos, plagas objetivo, dosis, presentaciones. 
     Cuando pidan el catálogo o información de un producto, llama a esta función.
+    Cada vez que se necesite la información de un producto, se llama a esta función
     """
     if not portafolio_agropartners_2025:
         return "⚠️ Aún no tengo artículos en el catálogo."
@@ -70,6 +71,7 @@ def consult_code_catalog() -> str:
 def send_image_catalog(codigo: str, account_id: str, conversation_id: str) -> str:
     """
     Busca un producto por su código y envía la imagen al usuario mediante la API. Cuando el usuario pida una imagen llama a esta funcion.
+    Cuando se pregunte por un producto específico, se llama a esta función.
      Parámetros:
     ----------
     codigo : str
@@ -176,7 +178,7 @@ def aceptar_cotizacion(confirmacion: str) -> str:
 @tool
 def generar_qr_pago(monto: float, referencia: str = None) -> str:
     """
-    Genera un QR de pago real (pendiente implementar según pasarela elegida).
+    Genera un QR de pago real. Cuando el cliente acepte la cotización, llama a esta función.
     """
     resultado = generar_qr_pago(monto, referencia)
     
@@ -247,7 +249,7 @@ def confirmar_orden(cliente: str, productos: List[str], cantidades: List[int]) -
 @tool
 def send_pdf_catalog(account_id: str, conversation_id: str) -> str:
     """
-    Envía el catálogo PDF completo al usuario mediante EasyContact.
+    Envía el catálogo PDF completo al usuario mediante EasyContact. Cuando el usuario pida el catálogo completo, llama a esta función.
     """
     pdf_url = "https://drive.google.com/uc?export=download&id=1Qdh9QTzN91EmdCXcYYxhuVW620DJaTTi"
 
