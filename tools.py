@@ -89,6 +89,18 @@ def consult_code_catalog() -> str:
 def send_image_catalog(codigo: str, account_id: str, conversation_id: str) -> str:
     """
     Busca un producto por su código y envía la imagen al usuario mediante la API. Cuando el usuario pida una imagen llama a esta funcion.
+     Parámetros:
+    ----------
+    codigo : str
+        - Se busca en el campo `codigo` del catálogo (ej: "H-SEAL").
+
+    account_id : str
+        - ID de la cuenta de Easy Contact donde se está atendiendo la conversación.
+        - Lo entrega tu sistema externo (ej: Chatwoot).
+
+    conversation_id : str
+        - ID único de la conversación en la cuenta.
+        - También lo entrega tu sistema externo.
     """
     access_token = API_EASY_CONTACT
     codigo = codigo.strip().lower()
