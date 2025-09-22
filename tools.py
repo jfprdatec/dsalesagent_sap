@@ -324,59 +324,40 @@ def generar_factura(datos_cliente: Dict, productos: List[Dict], datos_pago: Dict
         return f"❌ Error al generar factura: {str(e)}"
 
 
+
+
 def send_file(account_id: int, conversation_id: int, image_url: str, access_token: str):
     """
-    Envía una imagen como mensaje en Chatwoot.
+    Envía una imagen como mensaje en Chatwoot usando /app/tmp y nombres únicos.
     """
     url = f"https://easycontact.top/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
-
-    headers = {
-        "api_access_token": access_token
-    }
+    headers = {"api_access_token": access_token}
 
     try:
-        print("🌐 Descargando imagen desde:", image_url)
-        # Descargar imagen remota
         response = requests.get(image_url, stream=True)
         response.raise_for_status()
 
-        # Detectar MIME y extensión
-        mime_type = response.headers.get("Content-Type", "image/png")  # por defecto png
-        extension = mimetypes.guess_extension(mime_type) or ".png"
-        file_name = f"img-{uuid.uuid4()}{extension}"
+        tmp_path = f"/app/tmp/{uuid.uuid4()}.png"
 
-        # Guardar temporalmente
-        with tempfile.NamedTemporaryFile(delete=False, suffix=extension) as tmp_file:
+        with open(tmp_path, "wb") as f:
             for chunk in response.iter_content(1024):
-                tmp_file.write(chunk)
-            tmp_path = tmp_file.name
+                f.write(chunk)
 
-        print("📂 Imagen temporal guardada:", tmp_path)
-
-        # Preparar multipart form
         data = {
             "message_type": "outgoing",
             "content_type": "text",
             "content": ""
         }
-        files = {
-            "attachments[]": (file_name, open(tmp_path, "rb"), mime_type)
-        }
+        files = {"attachments[]": ("image.png", open(tmp_path, "rb"), "image/png")}
 
-        print("📨 Enviando la imagen al chat...")
         res = requests.post(url, headers=headers, data=data, files=files)
 
-        # Eliminar archivo temporal
-        os.remove(tmp_path)
-        print("🗑️ Imagen temporal eliminada")
+        files["attachments[]"][1].close()
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
 
-        if res.status_code == 200:
-            print("✅ Imagen enviada correctamente:", res.json())
-            return True
-        else:
-            print(f"❌ Error {res.status_code}: {res.text}")
-            return False
+        return res.status_code == 200
 
-    except Exception as e:
-        print("❌ Error al enviar la imagen:", str(e))
+    except Exception:
         return False
+

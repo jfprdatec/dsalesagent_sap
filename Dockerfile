@@ -7,6 +7,9 @@ WORKDIR /app
 # Copiar los archivos necesarios al contenedor
 COPY . /app
 
+# Crear carpeta temporal con permisos de escritura para todos
+RUN mkdir -p /app/tmp && chmod 777 /app/tmp
+
 # Instalar las dependencias del proyecto
 RUN pip install --no-cache-dir -r requirements.txt
 
