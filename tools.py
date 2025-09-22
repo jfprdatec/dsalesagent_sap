@@ -165,14 +165,6 @@ def generar_cotizacion(datos_cliente: Dict, productos: List[Dict]) -> str:
     except Exception as e:
         return f"❌ Error al generar cotización: {str(e)}"
 
-# 8. Envío de cotización
-@tool
-def enviar_cotizacion(email: str) -> str:
-    """
-    Envía la cotización al cliente (simulado).
-    """
-    return f"✉️ Cotización enviada al correo {email}."
-
 
 # 9. Aceptación de cotización
 @tool
