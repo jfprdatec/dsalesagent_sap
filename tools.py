@@ -64,7 +64,7 @@ def info_empresa() -> str:
 def consult_code_catalog() -> str:
     """
     Devuelve los productos del catálogo de AgroPartners con su código, nombre, categoría, descripción,
-    cultivos, plagas objetivo, dosis, presentaciones e imagen. 
+    cultivos, plagas objetivo, dosis, presentaciones. 
     Cuando pidan el catálogo o información de un producto, llama a esta función.
     """
     if not portafolio_agropartners_2025:
@@ -80,7 +80,6 @@ def consult_code_catalog() -> str:
             f"🐛 Plagas objetivo: {', '.join(item['plagas_objetivo'])}\n"
             f"💧 Dosis: {item['dosis']}\n"
             f"📦 Presentaciones: {', '.join(item['presentaciones'])}\n"
-            f"🖼️ Imagen: {item['imagen_url']}"
         )
         for item in portafolio_agropartners_2025
     ])
@@ -91,12 +90,13 @@ def send_image_catalog(codigo: str, account_id: str, conversation_id: str) -> st
     """
     Busca un producto por su código y envía la imagen al usuario mediante la API. Cuando el usuario pida una imagen llama a esta funcion.
     """
-    acces_token = API_EASY_CONTACT
+    access_token = API_EASY_CONTACT
     codigo = codigo.strip().lower()
     item = next(
         (prod for prod in portafolio_agropartners_2025 if prod["codigo"].lower() == codigo),
         None
     )
+    print(item)
 
     if not item:
         return "❌ Lo siento, no pude encontrar la imagen que solicitas. Si necesitas información de otro artículo, coméntamelo por favor."
