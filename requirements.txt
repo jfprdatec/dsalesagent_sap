@@ -8,4 +8,5 @@ datetime
 python-dotenv
 reportlab
 Pillow
+mimetypes
 qrcode[pil]

@@ -3,6 +3,7 @@ from langchain_core.tools import tool
 from typing import Optional
 import requests
 
+import mimetypes
 import os
 import tempfile
 import uuid
@@ -297,40 +298,47 @@ def generar_factura(datos_cliente: Dict, productos: List[Dict], datos_pago: Dict
 
 
 
-def send_file(account_id: int, conversation_id: int, image_url: str, access_token: str):
+
+def send_file(account_id: int, conversation_id: int, file_url: str, access_token: str) -> bool:
     """
-    Envía una imagen como mensaje en Chatwoot usando /app/tmp y nombres únicos.
+    Envía cualquier tipo de archivo a Chatwoot / Easy Contact usando /app/tmp y nombres únicos.
     """
     url = f"https://easycontact.top/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
     headers = {"api_access_token": access_token}
 
     try:
-        response = requests.get(image_url, stream=True)
+        # Descargar archivo
+        response = requests.get(file_url, stream=True)
         response.raise_for_status()
 
-        tmp_path = f"/app/tmp/{uuid.uuid4()}.png"
+        # Detectar MIME y extensión
+        mime_type = response.headers.get("Content-Type", "application/octet-stream")
+        extension = mimetypes.guess_extension(mime_type) or ".bin"
 
+        # Guardar temporalmente
+        tmp_path = f"/app/tmp/{uuid.uuid4()}{extension}"
         with open(tmp_path, "wb") as f:
             for chunk in response.iter_content(1024):
                 f.write(chunk)
 
+        # Preparar multipart form
+        file_name = os.path.basename(tmp_path)
         data = {
             "message_type": "outgoing",
             "content_type": "text",
             "content": ""
         }
-        files = {"attachments[]": ("image.png", open(tmp_path, "rb"), "image/png")}
+        with open(tmp_path, "rb") as f:
+            files = {"attachments[]": (file_name, f, mime_type)}
+            res = requests.post(url, headers=headers, data=data, files=files)
 
-        res = requests.post(url, headers=headers, data=data, files=files)
-
-        files["attachments[]"][1].close()
+        # Eliminar archivo temporal
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
 
         return res.status_code == 200
 
-    except Exception:
+    except Exception as e:
+        print("Error al enviar archivo:", str(e))
         return False
-
-
 
