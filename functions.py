@@ -260,7 +260,7 @@ def generar_cotizacion_simulada(datos_cliente: Dict, productos: List[Dict], outp
                 productos_data.append([
                     str(idx),
                     descripcion,
-                    str(item["cantidad"]),
+                    f"{item['cantidad']} {prod['unidad']}",
                     f"BOB {precios['precio_unitario_bs']:,.2f}",
                     f"BOB {precios['precio_total_bs']:,.2f}"
                 ])

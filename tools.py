@@ -339,6 +339,17 @@ def generar_factura_t(account_id: str, conversation_id: str, datos_cliente: Dict
 
 @tool
 def generar_orden_compra_t(account_id: str, conversation_id: str, datos_cliente: Dict, productos: List[Dict], datos_empresa: Dict = None) -> str:
+    """
+    Genera una orden de compra en PDF.
+    Se llama después de aceptar la cotización y antes de proceder al pago.
+    
+    Args:
+        account_id: ID de la cuenta, está antes del mensaje.
+        conversation_id: ID de la conversación, está en la parte superior antes del mensaje.
+        datos_cliente: {"nombre": "", "nit": "", "direccion": "", "telefono": "", "email": ""}
+        productos: [{"codigo": "", "cantidad": 0}]
+        datos_empresa: Opcional - datos de la empresa que emite la orden
+    """
     try:
         resultado = generar_orden_compra(datos_cliente, productos, datos_empresa)
         
