@@ -260,7 +260,7 @@ def generar_cotizacion_simulada(datos_cliente: Dict, productos: List[Dict], outp
                 productos_data.append([
                     str(idx),
                     descripcion,
-                    str(item["cantidad"]),
+                    f"{item['cantidad']} {prod['unidad']}",
                     f"BOB {precios['precio_unitario_bs']:,.2f}",
                     f"BOB {precios['precio_total_bs']:,.2f}"
                 ])
@@ -770,6 +770,339 @@ def confirmar_pago(transaction_id: str) -> Dict:
         return {
             "status": "error",
             "mensaje": f"❌ Error al verificar pago: {str(e)}",
+            "detalles": None
+        }
+
+
+def generar_orden_compra(datos_cliente: Dict, productos: List[Dict], datos_empresa: Dict = None, output_dir: str = "ordenes_compra/") -> Dict:
+    try:
+        # Crear directorio si no existe
+        os.makedirs(output_dir, exist_ok=True)
+        
+        # Generar datos únicos
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        cliente_clean = "".join(c for c in datos_cliente.get("nombre", "cliente") if c.isalnum() or c in (' ', '-', '_')).strip()
+        
+        # Número de orden de compra
+        orden_num = f"OC-AGP-{timestamp}"
+        filename = f"ORDEN_COMPRA_{orden_num}_{cliente_clean[:15]}.pdf"
+        filepath = os.path.join(output_dir, filename)
+        
+        # Crear documento
+        doc = SimpleDocTemplate(
+            filepath,
+            pagesize=A4,
+            leftMargin=20*mm,
+            rightMargin=20*mm,
+            topMargin=15*mm,
+            bottomMargin=15*mm,
+            title=f"Orden de Compra {orden_num}",
+            author="AgroPartners S.R.L."
+        )
+        
+        styles = getSampleStyleSheet()
+        
+        title_style = ParagraphStyle(
+            'OrdenTitleStyle',
+            parent=styles['Title'],
+            alignment=TA_CENTER,
+            fontSize=16,
+            leading=20,
+            spaceAfter=15,
+            textColor=colors.black,
+            fontName='Helvetica-Bold'
+        )
+        
+        header_style = ParagraphStyle(
+            'HeaderStyle',
+            parent=styles['Normal'],
+            fontSize=10,
+            textColor=colors.black,
+            fontName='Helvetica-Bold'
+        )
+        
+        normal_style = ParagraphStyle(
+            'NormalStyle',
+            parent=styles['Normal'],
+            fontSize=9,
+            textColor=colors.black
+        )
+        
+        small_style = ParagraphStyle(
+            'SmallStyle',
+            parent=styles['Normal'],
+            fontSize=8,
+            textColor=colors.black
+        )
+        
+        elements = []
+        
+        logo_table = Table([
+            [Paragraph("AGROPARTNERS", normal_style), Paragraph("ORDEN DE COMPRA", title_style)]
+        ], colWidths=[40*mm, 140*mm])
+        
+        logo_table.setStyle(TableStyle([
+            ('BACKGROUND', (0,0), (0,0), colors.HexColor("#F0F0F0")),
+            ('GRID', (0,0), (-1,-1), 0.5, colors.black),
+            ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
+            ('ALIGN', (1,0), (1,0), 'CENTER'),
+            ('FONTNAME', (0,0), (0,0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0,0), (0,0), 10),
+        ]))
+        
+        elements.append(logo_table)
+        elements.append(Spacer(1, 10))
+        
+        empresa_data = [
+            [
+                Paragraph("<b>NOMBRE DE LA EMPRESA:</b>", header_style),
+                Paragraph("", normal_style),
+                Paragraph("<b>ORDEN DE COMPRA N°:</b>", header_style),
+                Paragraph(orden_num, normal_style)
+            ],
+            [
+                Paragraph("<b>NIT N°:</b>", header_style),
+                Paragraph(datos_empresa.get("nit", "N/A") if datos_empresa else "123456789", normal_style),
+                Paragraph("<b>FECHA:</b>", header_style),
+                Paragraph(datetime.now().strftime("%d/%m/%Y"), normal_style)
+            ],
+            [
+                Paragraph("<b>DIRECCIÓN FISCAL:</b>", header_style),
+                Paragraph(datos_empresa.get("direccion", "Dirección Fiscal") if datos_empresa else "Santa Cruz - Bolivia", normal_style),
+                Paragraph("<b>EMAIL:</b>", header_style),
+                Paragraph(datos_empresa.get("email", "email@empresa.com") if datos_empresa else datos_cliente.get("email", ""), normal_style)
+            ],
+            [
+                Paragraph("<b>TELÉFONO:</b>", header_style),
+                Paragraph(datos_empresa.get("telefono", "+591 700-00000") if datos_empresa else datos_cliente.get("telefono", ""), normal_style),
+                Paragraph("", normal_style),
+                Paragraph("", normal_style)
+            ]
+        ]
+        
+        empresa_table = Table(empresa_data, colWidths=[40*mm, 60*mm, 40*mm, 40*mm])
+        empresa_table.setStyle(TableStyle([
+            ('GRID', (0,0), (-1,-1), 0.5, colors.black),
+            ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
+            ('LEFTPADDING', (0,0), (-1,-1), 5),
+            ('RIGHTPADDING', (0,0), (-1,-1), 5),
+            ('TOPPADDING', (0,0), (-1,-1), 4),
+            ('BOTTOMPADDING', (0,0), (-1,-1), 4),
+        ]))
+        
+        elements.append(empresa_table)
+        elements.append(Spacer(1, 10))
+        
+        # Datos del proveedor (AgroPartners)
+        proveedor_data = [
+            [
+                Paragraph("<b>PROVEEDOR:</b>", header_style),
+                Paragraph("AgroPartners S.R.L.", normal_style),
+                Paragraph("<b>CORREO:</b>", header_style),
+                Paragraph("contacto@agropartners.com", normal_style)
+            ],
+            [
+                Paragraph("<b>NIT N°:</b>", header_style),
+                Paragraph("123456789", normal_style),
+                Paragraph("<b>TELÉFONO:</b>", header_style),
+                Paragraph("+591 3 333 3333", normal_style)
+            ],
+            [
+                Paragraph("<b>DIRECCIÓN:</b>", header_style),
+                Paragraph("Av. Tecnológica 123, Santa Cruz - Bolivia", normal_style),
+                Paragraph("<b>CONTACTO VENTAS:</b>", header_style),
+                Paragraph("AgroPartners Ventas", normal_style)
+            ],
+            [
+                Paragraph("", normal_style),
+                Paragraph("", normal_style),
+                Paragraph("<b>FAX:</b>", header_style),
+                Paragraph("N/A", normal_style)
+            ]
+        ]
+        
+        proveedor_table = Table(proveedor_data, colWidths=[40*mm, 60*mm, 40*mm, 40*mm])
+        proveedor_table.setStyle(TableStyle([
+            ('GRID', (0,0), (-1,-1), 0.5, colors.black),
+            ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
+            ('LEFTPADDING', (0,0), (-1,-1), 5),
+            ('RIGHTPADDING', (0,0), (-1,-1), 5),
+            ('TOPPADDING', (0,0), (-1,-1), 4),
+            ('BOTTOMPADDING', (0,0), (-1,-1), 4),
+        ]))
+        
+        elements.append(proveedor_table)
+        elements.append(Spacer(1, 8))
+        
+        # Nota de despacho
+        nota_empresa = datos_cliente.get("nombre", "nuestra Empresa")
+        nota_text = f"Favor despachar a Nombre de {nota_empresa} el siguiente material:"
+        
+        elements.append(Paragraph(nota_text, normal_style))
+        elements.append(Spacer(1, 10))
+        
+        productos_header = [
+            Paragraph("<b>ÍTEM</b>", small_style),
+            Paragraph("<b>PRODUCTO</b>", small_style),
+            Paragraph("<b>CANTIDAD</b>", small_style),
+            Paragraph("<b>UNIDAD</b>", small_style),
+            Paragraph("<b>PRECIO<br/>UNITARIO</b>", small_style),
+            Paragraph("<b>VALOR TOTAL</b>", small_style)
+        ]
+        
+        productos_data = [productos_header]
+        subtotal_general = 0
+        productos_procesados = 0
+        
+        for idx, item in enumerate(productos, 1):
+            producto_info = validar_stock_precios_real(item["codigo"], item["cantidad"])
+            
+            if producto_info["encontrado"]:
+                prod = producto_info["producto"]
+                precio_unit = producto_info["precios"]["precio_unitario_bs"]
+                valor_total = precio_unit * item["cantidad"]
+                subtotal_general += valor_total
+                
+                productos_data.append([
+                    str(idx),
+                    f"{prod['nombre']} - {prod['categoria']}",
+                    str(item["cantidad"]),
+                    prod["unidad"],
+                    f"{precio_unit:,.2f}",
+                    f"{valor_total:,.2f}"
+                ])
+                productos_procesados = idx
+            else:
+                productos_data.append([
+                    str(idx),
+                    "PRODUCTO NO ENCONTRADO",
+                    str(item["cantidad"]),
+                    "N/A",
+                    "0.00",
+                    "0.00"
+                ])
+                productos_procesados = idx
+        
+        filas_minimas = max(5, productos_procesados + 3)
+        filas_actuales = len(productos_data) - 1  # -1 por el header
+        
+        for i in range(filas_actuales + 1, filas_minimas + 1):
+            productos_data.append([str(i), "", "", "", "", ""])
+        
+        productos_table = Table(productos_data, colWidths=[15*mm, 70*mm, 20*mm, 20*mm, 25*mm, 30*mm])
+        productos_table.setStyle(TableStyle([
+            ('GRID', (0,0), (-1,-1), 0.5, colors.black),
+            ('BACKGROUND', (0,0), (-1,0), colors.HexColor("#E0E0E0")),
+            ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0,0), (-1,-1), 8),
+            ('ALIGN', (0,0), (0,-1), 'CENTER'),  # ÍTEM centrado
+            ('ALIGN', (2,0), (-1,-1), 'CENTER'),  # Cantidad, unidad, precios centrados
+            ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
+            ('LEFTPADDING', (0,0), (-1,-1), 3),
+            ('RIGHTPADDING', (0,0), (-1,-1), 3),
+            ('TOPPADDING', (0,0), (-1,-1), 3),
+            ('BOTTOMPADDING', (0,0), (-1,-1), 3),
+        ]))
+        
+        elements.append(productos_table)
+        elements.append(Spacer(1, 5))
+        
+        # Observaciones
+        obs_table = Table([
+            [Paragraph("<b>Observaciones y/o Comentarios:</b>", normal_style), "", "", ""]
+        ], colWidths=[45*mm, 45*mm, 45*mm, 45*mm])
+        
+        obs_table.setStyle(TableStyle([
+            ('GRID', (0,0), (-1,-1), 0.5, colors.black),
+            ('SPAN', (0,0), (-1,0)),
+            ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
+            ('LEFTPADDING', (0,0), (-1,-1), 5),
+            ('TOPPADDING', (0,0), (-1,-1), 15),
+            ('BOTTOMPADDING', (0,0), (-1,-1), 15),
+        ]))
+        
+        elements.append(obs_table)
+        elements.append(Spacer(1, 5))
+        
+        # Totales
+        iva_tasa = 0.00  # Sin IVA por defecto
+        iva_monto = subtotal_general * iva_tasa
+        total_final = subtotal_general + iva_monto
+        
+        totales_data = [
+            ["", "", "", f"SUBTOTAL:", f"{subtotal_general:,.2f}"],
+            ["", "", "", f"I.V.A. {iva_tasa*100:.0f}%:", f"{iva_monto:,.2f}"],
+            ["", "", "", f"TOTAL A PAGAR:", f"{total_final:,.2f}"]
+        ]
+        
+        totales_table = Table(totales_data, colWidths=[45*mm, 45*mm, 30*mm, 30*mm, 30*mm])
+        totales_table.setStyle(TableStyle([
+            ('GRID', (3,0), (-1,-1), 0.5, colors.black),
+            ('FONTNAME', (3,0), (-1,-1), 'Helvetica-Bold'),
+            ('ALIGN', (3,0), (-1,-1), 'CENTER'),
+            ('VALIGN', (3,0), (-1,-1), 'MIDDLE'),
+            ('LEFTPADDING', (3,0), (-1,-1), 5),
+            ('RIGHTPADDING', (3,0), (-1,-1), 5),
+            ('TOPPADDING', (3,0), (-1,-1), 4),
+            ('BOTTOMPADDING', (3,0), (-1,-1), 4),
+        ]))
+        
+        elements.append(totales_table)
+        elements.append(Spacer(1, 10))
+        
+        # Firmas y fechas - SIN fila vacía en el medio
+        firma_data = [
+            [
+                Paragraph("<b>Requerido por:</b>", normal_style),
+                Paragraph("<b>Revisado por:</b>", normal_style),
+                Paragraph("<b>Aprobado por:</b>", normal_style),
+                Paragraph(f"<b>N° de requisición:</b><br/>{orden_num}", small_style)
+            ],
+            [
+                Paragraph("<b>Fecha:</b>", normal_style),
+                Paragraph("<b>Fecha:</b>", normal_style),
+                Paragraph("<b>Fecha:</b>", normal_style),
+                ""
+            ]
+        ]
+        
+        firma_table = Table(firma_data, colWidths=[45*mm, 45*mm, 45*mm, 45*mm], rowHeights=[20*mm, 8*mm])
+        firma_table.setStyle(TableStyle([
+            ('GRID', (0,0), (-1,-1), 0.5, colors.black),
+            ('VALIGN', (0,0), (-1,-1), 'TOP'),
+            ('LEFTPADDING', (0,0), (-1,-1), 5),
+            ('RIGHTPADDING', (0,0), (-1,-1), 5),
+            ('TOPPADDING', (0,0), (-1,-1), 4),
+            ('BOTTOMPADDING', (0,0), (-1,-1), 4),
+        ]))
+        
+        elements.append(firma_table)
+        
+        # Construir PDF
+        doc.build(elements)
+        
+        return {
+            "status": "success",
+            "mensaje": f"📋 Orden de compra generada exitosamente",
+            "detalles": {
+                "archivo": filename,
+                "ruta_completa": filepath,
+                "numero_orden": orden_num,
+                "cliente": datos_cliente.get("nombre", "Sin nombre"),
+                "proveedor": "AgroPartners S.R.L.",
+                "subtotal_bs": subtotal_general,
+                "iva_bs": iva_monto,
+                "total_bs": total_final,
+                "total_formatted": f"{total_final:,.2f} Bs",
+                "fecha_generacion": datetime.now().strftime("%d/%m/%Y %H:%M:%S"),
+                "productos_en_orden": len([p for p in productos if validar_stock_precios_real(p["codigo"], p["cantidad"])["encontrado"]])
+            }
+        }
+        
+    except Exception as e:
+        return {
+            "status": "error",
+            "mensaje": f"❌ Error al generar orden de compra: {str(e)}",
             "detalles": None
         }
 
