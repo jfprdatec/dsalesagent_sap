@@ -221,6 +221,8 @@ def confirmar_pago(transaccion_id: str) -> str:
         transaccion_id: ID de la transacción que se obtuvo al generar el QR de pago.
     """
     resultado = confirmar_pago(transaccion_id)
+    print("pago")
+    print(resultado) 
     
     if resultado["status"] == "pending_implementation":
         detalles = resultado["detalles"]

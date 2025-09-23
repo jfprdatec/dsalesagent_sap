@@ -45,7 +45,6 @@ client = OpenAI()
 
 model = ChatOpenAI(model="gpt-4o-mini-2024-07-18")
 memory = MemorySaver()
-memory_as = MemorySaver()
 
 #docker build -t chatbot-whapp .
 #docker tag chatbot-whapp us-central1-docker.pkg.dev/proyect-dr-el-geniox/chatbot-whapp/chatbot-whapp:latest
