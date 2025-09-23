@@ -188,7 +188,8 @@ def generar_qr_pago_t(monto: float, account_id:str,conversation_id:str ,referenc
     resultado = generar_qr_pago(monto, referencia)
 
     filepath = resultado["detalles"]["ruta_completa"]  # Aquí está el PDF generado
-            
+
+
             # 2. Enviar el archivo usando send_file
     exito_envio = send_local_file(
         account_id,
@@ -454,7 +455,7 @@ def send_local_file(account_id: int, conversation_id: int, local_path: str, acce
         with open(tmp_path, "rb") as f:
             files = {"attachments[]": (file_name, f, mime_type)}
             res = requests.post(url, headers=headers, data=data, files=files)
-
+        print(res.status_code, res.text)
         # Eliminar temporal
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
