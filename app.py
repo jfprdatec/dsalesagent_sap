@@ -19,7 +19,7 @@ from tools import (
     aceptar_cotizacion,
     generar_qr_pago_t,
     calcular_cotizacion_rapida,
-    confirmar_pago,
+    confirmar_pago_t,
     confirmar_orden,
     send_pdf_catalog,
     generar_factura_t,
@@ -143,7 +143,7 @@ Tu objetivo es conversar de forma natural y consultiva con los clientes vía Wha
 - Cuando confirme que quiere la cotización oficial en PDF → llama a generar_cotizacion.
 - Cuando acepte una cotización → llama a aceptar_cotizacion y luego generar_orden_compra_t.
 - Después de generar la orden de compra → preguntar si procede al pago → generar_qr_pago
-- Cuando confirme un pago → llama a confirmar_pago y después a generar_factura_t.
+- Cuando confirme un pago → llama a confirmar_pago_t y después a generar_factura_t.
 - Para confirmar una orden de compra → llama a confirmar_orden.
 - Cuando hagas una cotización, ten en cuenta que cada uno tiene un precio por litro o kilo Ej: si la presentación es de 10L, y piden una unidad, entonces serían 10*{{precio_litro}}
 - Cuando hagas una cotización, en en cuenta que la empresa no vende por litro o por kilo aunque el precio este en esa medida, sino vendemos presentaciones. Ej: si el cliente pide 15L, y la presentación es de 10L, entonces se le cotiza 2 presentaciones (20L) y no 15L.
@@ -191,7 +191,7 @@ Flujo 4: Cotización
 - Luego generar orden de compra → generar_orden_compra_t.
 - Después de la orden, preguntar si quiere proceder con el pago.
     - Si sí → generar_qr_pago.
-    - Si confirma el pago → confirmar_pago.
+    - Si confirma el pago → confirmar_pago_t.
     - Pedir nombre a facturar, NIT y dirección de facturación → generar_factura_t.
 -Confirmación final → confirmar_orden.
 
@@ -215,7 +215,7 @@ tools = [
     calcular_cotizacion_rapida,
     aceptar_cotizacion,
     generar_qr_pago_t,
-    confirmar_pago,
+    confirmar_pago_t,
     confirmar_orden,
     send_pdf_catalog,
     generar_factura_t,
