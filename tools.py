@@ -437,7 +437,7 @@ def send_local_file(account_id: int, conversation_id: int, local_path: str, acce
     import shutil
 
     url = f"https://easycontact.top/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
-    headers = {"api_access_token": access_token, "content-type": "multipart/form-data"}
+    headers = {"api_access_token": access_token}
 
     try:
         # Detectar MIME y extensión
@@ -451,7 +451,7 @@ def send_local_file(account_id: int, conversation_id: int, local_path: str, acce
 
         # Preparar multipart form
         file_name = os.path.basename(tmp_path)
-        data = {"message_type": "outgoing", "content": "codigo qr pago"}
+        data = {"message_type": "outgoing", "content": " "}
         with open(tmp_path, "rb") as f:
             files = {"attachments[]": (file_name, f, mime_type)}
             res = requests.post(url, headers=headers, data=data, files=files)
