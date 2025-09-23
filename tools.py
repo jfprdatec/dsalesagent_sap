@@ -14,7 +14,8 @@ from functions import (
     generar_qr_pago,
     confirmar_pago,
     calcular_resumen_cotizacion,
-    generar_factura
+    generar_factura,
+    generar_orden_compra
 )
 
 API_EASY_CONTACT="3HEfwgZ9EQoRLJrkmCtUf4rY"
@@ -336,7 +337,41 @@ def generar_factura_t(account_id: str, conversation_id: str, datos_cliente: Dict
         return f"❌ Error al generar factura: {str(e)}"
 
 
-
+@tool
+def generar_orden_compra_t(account_id: str, conversation_id: str, datos_cliente: Dict, productos: List[Dict], datos_empresa: Dict = None) -> str:
+    try:
+        resultado = generar_orden_compra(datos_cliente, productos, datos_empresa)
+        
+        if resultado["status"] == "success":
+            filepath = resultado["detalles"]["ruta_completa"]
+            
+            # Enviar el archivo usando send_file
+            exito_envio = send_local_file(
+                account_id,
+                conversation_id,
+                filepath,
+                access_token="3HEfwgZ9EQoRLJrkmCtUf4rY"
+            )
+            
+            if exito_envio:
+                print("✅ Orden de compra enviada correctamente")
+            else:
+                print("❌ Error al enviar la orden de compra")
+                
+            detalles = resultado["detalles"]
+            return (f"📋 {resultado['mensaje']}\n"
+                   f"📄 N° Orden: {detalles['numero_orden']}\n"
+                   f"🏢 Cliente: {detalles['cliente']}\n"
+                   f"🏭 Proveedor: {detalles['proveedor']}\n"
+                   f"📦 Productos: {detalles['productos_en_orden']}\n"
+                   f"💰 Total: {detalles['total_formatted']}\n"
+                   f"📅 Generado: {detalles['fecha_generacion']}\n\n"
+                   f"¿Deseas proceder con el pago de esta orden?")
+        else:
+            return resultado["mensaje"]
+            
+    except Exception as e:
+        return f"❌ Error al generar orden de compra: {str(e)}"
 
 
 def send_file(account_id: int, conversation_id: int, file_url: str, access_token: str) -> bool:

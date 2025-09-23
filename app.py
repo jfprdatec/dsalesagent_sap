@@ -23,6 +23,7 @@ from tools import (
     confirmar_orden,
     send_pdf_catalog,
     generar_factura_t,
+    generar_orden_compra
 )
 from time import sleep
 
@@ -141,7 +142,8 @@ Tu objetivo es conversar de forma natural y consultiva con los clientes vía Wha
 - Cuando pregunte por stock o precios → llama a validar_stock_precios.
 - Cuando confirme que quiere una cotización rápida → llama a calcular_cotizacion_rapida.
 - Cuando confirme que quiere la cotización oficial en PDF → llama a generar_cotizacion.
-- Cuando acepte una cotización → llama a aceptar_cotizacion y luego generar_qr_pago.
+- Cuando acepte una cotización → llama a aceptar_cotizacion y luego generar_orden_compra.
+- Después de generar la orden de compra → preguntar si procede al pago → generar_qr_pago
 - Cuando confirme un pago → llama a confirmar_pago y después a generar_factura_t.
 - Para confirmar una orden de compra → llama a confirmar_orden.
 
@@ -179,7 +181,8 @@ Flujo 4: Cotización
 - Si cliente pide una rápida → calcular_cotizacion_rapida.
 - Si confirma la cotización → generar_cotizacion.
 - Si acepta la cotización → aceptar_cotizacion.
-- Luego preguntar si quiere proceder con el pago.
+- Luego generar orden de compra → generar_orden_compra.
+- Después de la orden, preguntar si quiere proceder con el pago.
     - Si sí → generar_qr_pago.
     - Si confirma el pago → confirmar_pago.
     - Pedir nombre a facturar, NIT y dirección de facturación → generar_factura_t.
@@ -208,7 +211,8 @@ tools = [
     confirmar_pago,
     confirmar_orden,
     send_pdf_catalog,
-    generar_factura_t
+    generar_factura_t,
+    generar_orden_compra
 ]
 agent = create_react_agent(model, tools, checkpointer=memory, state_modifier=system_prompt)
 
