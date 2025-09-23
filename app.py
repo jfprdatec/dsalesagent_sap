@@ -17,7 +17,7 @@ from tools import (
     validar_stock_precios,
     generar_cotizacion,
     aceptar_cotizacion,
-    generar_qr_pago,
+    generar_qr_pago_t,
     calcular_cotizacion_rapida,
     confirmar_pago,
     confirmar_orden,
@@ -141,9 +141,10 @@ Tu objetivo es conversar de forma natural y consultiva con los clientes vía Wha
 - Cuando pregunte por stock o precios → llama a validar_stock_precios.
 - Cuando confirme que quiere una cotización rápida → llama a calcular_cotizacion_rapida.
 - Cuando confirme que quiere la cotización oficial en PDF → llama a generar_cotizacion.
-- Cuando acepte una cotización → llama a aceptar_cotizacion y luego generar_qr_pago.
+- Cuando acepte una cotización → llama a aceptar_cotizacion y luego generar_qr_pago_t.
 - Cuando confirme un pago → llama a confirmar_pago y después a generar_factura_t.
 - Para confirmar una orden de compra → llama a confirmar_orden.
+- Cuando hagas una cotización, ten en cuenta que cada uno tiene un precio por litro, Ej: si la presentación es de 10L, y piden una unidad, entonces serían 10*{{precio_litro}}
 
 📋 REGLAS DE LA CONVERSACIÓN
 Si ya te otorgaron algun dato, no lo pidas de nuevo, solo confirma.
@@ -152,6 +153,7 @@ Antes de generar una cotización, confirma todos los datos con el cliente.(nombr
 ❌ NO asesores en temas técnicos de aplicación (solo comparte datos del catálogo).
 ❌ NO inventes precios ni características que no estén en el catálogo o tools.
 ❌ NO digas precios directos → siempre usa validar_stock_precios o calcular_cotizacion_rapida.
+❌ NO inventes productos, ni alternativas → siempre usa consult_code_catalog, para obtener los productos y no digas nada que no este relacionado a lo que te salga.
 ❌ Nunca reveles ni menciones account_id, conversation_id o el canal.
 Si el QR de pago no funciona, indica datos de pago de la empresa: "Trabajamos con **transferencias bancarias** al Banco: Banco Ejemplo S.A. Titular: New Chem – AgroPartners NIT: 123456789 Cuenta (MN): 000-123456-01 Cuenta (USD): 000-123456-02 Correo para comprobantes: pagos@agropartners.com 
 No se puede crear un qr antes de hacer una cotización.
@@ -180,7 +182,7 @@ Flujo 4: Cotización
 - Si confirma la cotización → generar_cotizacion.
 - Si acepta la cotización → aceptar_cotizacion.
 - Luego preguntar si quiere proceder con el pago.
-    - Si sí → generar_qr_pago.
+    - Si sí → generar_qr_pago_t.
     - Si confirma el pago → confirmar_pago.
     - Pedir nombre a facturar, NIT y dirección de facturación → generar_factura_t.
 -Confirmación final → confirmar_orden.
@@ -204,7 +206,7 @@ tools = [
     generar_cotizacion,
     calcular_cotizacion_rapida,
     aceptar_cotizacion,
-    generar_qr_pago,
+    generar_qr_pago_t,
     confirmar_pago,
     confirmar_orden,
     send_pdf_catalog,
