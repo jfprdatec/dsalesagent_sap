@@ -218,7 +218,7 @@ def confirmar_pago(transaccion_id: str) -> str:
     """
     Si el usuario indica que ya se hizo el pago, despues de que le fueron mandados el qr o datos de empresa.
     args:
-        transaccion_id: ID de la transacción que se obtuvo al generar el QR de pago.
+        transaccion_id: ID de la transacción que se obtuvo al generar el QR de pago. ej:AGP_20250923193809_4250
     """
     resultado = confirmar_pago(transaccion_id)
     print("pago")
@@ -316,6 +316,7 @@ def generar_factura_t(account_id: str, conversation_id: str, datos_cliente: Dict
             
             if exito_envio:
                 print("✅ Factura enviada correctamente")
+                return("✅ Factura enviada correctamente")
             else:
                 print("❌ Error al enviar la factura")
         else:
