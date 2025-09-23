@@ -60,7 +60,7 @@ portafolio_agropartners_2025 = [
         "plagas_objetivo": ["Chinche verde pequeño"],
         "dosis": "0.2–0.25 L/ha",
         "presentaciones": ["10 L"],
-        "imagen_url": "https://tu-servidor.com/imagenes/nicoxam.jpg"
+        "imagen_url": "https://drive.google.com/uc?export=view&id=1Yva3ujjMMCnkNy4t-uk-0SS0kfet-6T6"
     },
     {
         "codigo": "I-TRENCH",
@@ -71,7 +71,7 @@ portafolio_agropartners_2025 = [
         "plagas_objetivo": ["Chinche café (panza verde)", "Mosca barrenadora"],
         "dosis": "0.3–0.4 L/ha",
         "presentaciones": ["10 L"],
-        "imagen_url": "https://tu-servidor.com/imagenes/trench.jpg"
+        "imagen_url": "https://drive.google.com/uc?export=view&id=1rsUBq5BpKEX3eZOLdThHCuzFuuf53cPX"
     },
     {
         "codigo": "I-MEXIN",

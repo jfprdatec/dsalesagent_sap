@@ -13,7 +13,7 @@ portafolio_agropartners_2025 = [
         "presentaciones": ["20 L"],
         "precio_bs": 850.00,  # Precio por litro en Bolivianos
         "precio_presentacion": 17000.00,  # 20L x 850 Bs/L
-        "stock_disponible": 45,
+        "stock_disponible": 60,
         "unidad": "L",
         "imagen_url": "https://tu-servidor.com/imagenes/seal.jpg"
     },
@@ -28,7 +28,7 @@ portafolio_agropartners_2025 = [
         "presentaciones": ["10 L", "20 L"],
         "precio_bs": 1200.00,
         "precio_presentacion": 12000.00,  # Precio para presentación de 10L
-        "stock_disponible": 32,
+        "stock_disponible": 30,
         "unidad": "L",
         "imagen_url": "https://tu-servidor.com/imagenes/sinergy.jpg"
     },
@@ -43,7 +43,7 @@ portafolio_agropartners_2025 = [
         "presentaciones": ["20 L", "200 L"],
         "precio_bs": 680.00,
         "precio_presentacion": 13600.00,  # 20L x 680 Bs/L
-        "stock_disponible": 28,
+        "stock_disponible": 240,
         "unidad": "L",
         "imagen_url": "https://tu-servidor.com/imagenes/drier.jpg"
     },
@@ -66,7 +66,7 @@ portafolio_agropartners_2025 = [
         "presentaciones": ["20 L", "200 L"],
         "precio_bs": 420.00,
         "precio_presentacion": 8400.00,  # 20L x 420 Bs/L
-        "stock_disponible": 67,
+        "stock_disponible": 400,
         "unidad": "L",
         "imagen_url": "https://tu-servidor.com/imagenes/glisato.jpg"
     },
@@ -81,7 +81,7 @@ portafolio_agropartners_2025 = [
         "presentaciones": ["10 L"],
         "precio_bs": 1450.00,
         "precio_presentacion": 14500.00,  # 10L x 1450 Bs/L
-        "stock_disponible": 23,
+        "stock_disponible": 20,
         "unidad": "L",
         "imagen_url": "https://tu-servidor.com/imagenes/nicoxam.jpg"
     },
@@ -96,7 +96,7 @@ portafolio_agropartners_2025 = [
         "presentaciones": ["10 L"],
         "precio_bs": 1680.00,
         "precio_presentacion": 16800.00,  # 10L x 1680 Bs/L
-        "stock_disponible": 18,
+        "stock_disponible": 50,
         "unidad": "L",
         "imagen_url": "https://tu-servidor.com/imagenes/trench.jpg"
     },
@@ -111,7 +111,7 @@ portafolio_agropartners_2025 = [
         "presentaciones": ["5 L", "10 L"],
         "precio_bs": 2100.00,
         "precio_presentacion": 10500.00,  # 5L x 2100 Bs/L
-        "stock_disponible": 15,
+        "stock_disponible": 50,
         "unidad": "L",
         "imagen_url": "https://tu-servidor.com/imagenes/mexin.jpg"
     },
@@ -156,7 +156,7 @@ portafolio_agropartners_2025 = [
         "presentaciones": ["20 kg"],
         "precio_bs": 95.00,
         "precio_presentacion": 1900.00,  # 20kg x 95 Bs/kg
-        "stock_disponible": 52,
+        "stock_disponible": 80,
         "unidad": "kg",
         "imagen_url": "https://tu-servidor.com/imagenes/layer.jpg"
     }
