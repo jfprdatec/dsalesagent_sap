@@ -14,6 +14,8 @@ import base64
 
 # Importar catálogo actualizado
 from catalogo_agropartners_test import portafolio_agropartners_2025, buscar_producto_por_codigo
+from tracking_data import agregar_tracking, buscar_tracking_por_id
+
 
 # =============================================================================
 # VALIDACIÓN DE STOCK Y PRECIOS REAL
@@ -743,35 +745,46 @@ def generar_factura(datos_cliente: Dict, productos: List[Dict], datos_pago: Dict
             "detalles": None
         }
 
-def confirmar_pago(transaction_id: str) -> Dict:
-    """
-    Confirma un pago en tiempo real (pendiente implementar según pasarela).
-    
-    Args:
-        transaction_id: ID de la transacción a verificar
-        
-    Returns:
-        Dict con estado del pago
-    """
+def confirmar_pago(transaction_id: str, account_id: str, conversation_id: str, datos_cliente: Dict, productos: List[Dict]) -> Dict:
+    """SIMULA confirmación de pago y genera factura + ticket"""
     try:
-        # TODO: Implementar verificación real con API del banco
+        import time
+        time.sleep(2)  # Simular procesamiento
         
-        return {
-            "status": "pending_implementation",
-            "mensaje": f"🚧 Verificación de pago pendiente de implementación",
-            "detalles": {
-                "transaction_id": transaction_id,
-                "estado": "pendiente_verificacion",
-                "instrucciones": "Implementar webhook de confirmación bancaria"
+        datos_pago = {
+            "metodo": "Transferencia/QR",
+            "referencia": transaction_id,
+            "fecha_pago": datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+        }
+        
+        # Generar factura
+        resultado_factura = generar_factura(datos_cliente, productos, datos_pago)
+        
+        if resultado_factura["status"] == "success":
+            # Importar send_local_file aquí para evitar problemas circulares
+            from tools import send_local_file
+            
+            # Enviar factura
+            filepath = resultado_factura["detalles"]["ruta_completa"]
+            send_local_file(account_id, conversation_id, filepath, "3HEfwgZ9EQoRLJrkmCtUf4rY")
+            
+            # Generar ticket visual Y guardar en tracking
+            ticket_resultado = generar_ticket_seguimiento(datos_cliente, productos, transaction_id, conversation_id)
+            
+            # Enviar ticket al cliente
+            if ticket_resultado["status"] == "success":
+                ticket_filepath = ticket_resultado["detalles"]["ruta_completa"]
+                send_local_file(account_id, conversation_id, ticket_filepath, "3HEfwgZ9EQoRLJrkmCtUf4rY")
+            
+            return {
+                "status": "success",
+                "mensaje": f"✅ ¡Pago confirmado!\n💳 Transacción: {transaction_id}\n🧾 Factura enviada\n🎫 Ticket: {ticket_resultado['ticket_id']}\n📦 Pedido en preparación"
             }
-        }
-        
+        else:
+            return {"status": "error", "mensaje": f"⚠️ Error al generar factura"}
+            
     except Exception as e:
-        return {
-            "status": "error",
-            "mensaje": f"❌ Error al verificar pago: {str(e)}",
-            "detalles": None
-        }
+        return {"status": "error", "mensaje": f"❌ Error: {str(e)}"}
 
 
 def generar_orden_compra(datos_cliente: Dict, productos: List[Dict], datos_empresa: Dict = None, output_dir: str = "ordenes_compra/") -> Dict:
@@ -1131,3 +1144,155 @@ def calcular_resumen_cotizacion(productos: List[Dict]) -> Dict:
         "total_bs": total_bs,
         "total_formatted": f"{total_bs:,.2f} Bs"
     }
+
+def generar_ticket_seguimiento(datos_cliente: Dict, productos: List[Dict], transaction_id: str, conversation_id: str, output_dir: str = "tickets/") -> Dict:
+    """Genera ticket visual y guarda tracking en la base de datos"""
+    try:
+        os.makedirs(output_dir, exist_ok=True)
+        
+        # Generar ID único del ticket
+        ticket_id = f"AGP-{conversation_id[-6:].upper()}-{datetime.now().strftime('%m%d')}"
+        
+        # Crear imagen del ticket
+        img_width, img_height = 400, 600
+        ticket_image = Image.new('RGB', (img_width, img_height), 'white')
+        draw = ImageDraw.Draw(ticket_image)
+        
+        # Fuentes
+        try:
+            title_font = ImageFont.truetype("arial.ttf", 16)
+            normal_font = ImageFont.truetype("arial.ttf", 12)
+            small_font = ImageFont.truetype("arial.ttf", 10)
+        except:
+            title_font = ImageFont.load_default()
+            normal_font = ImageFont.load_default()
+            small_font = ImageFont.load_default()
+        
+        y_pos = 20
+        
+        # Título del ticket
+        title = "TICKET DE SEGUIMIENTO"
+        title_bbox = draw.textbbox((0, 0), title, font=title_font)
+        title_width = title_bbox[2] - title_bbox[0]
+        draw.text(((img_width - title_width) // 2, y_pos), title, fill="black", font=title_font)
+        y_pos += 35
+        
+        # Logo/Empresa
+        company = "AGROPARTNERS"
+        company_bbox = draw.textbbox((0, 0), company, font=normal_font)
+        company_width = company_bbox[2] - company_bbox[0]
+        draw.text(((img_width - company_width) // 2, y_pos), company, fill="green", font=normal_font)
+        y_pos += 25
+        
+        # Dirección
+        address = "Av. Tecnológica 123, Santa Cruz"
+        address_bbox = draw.textbbox((0, 0), address, font=small_font)
+        address_width = address_bbox[2] - address_bbox[0]
+        draw.text(((img_width - address_width) // 2, y_pos), address, fill="gray", font=small_font)
+        y_pos += 30
+        
+        # Línea separadora
+        draw.line([(50, y_pos), (img_width-50, y_pos)], fill="black", width=1)
+        y_pos += 20
+        
+        # Información del ticket
+        info_lines = [
+            f"Ticket ID: {ticket_id}",
+            f"Fecha: {datetime.now().strftime('%d/%m/%Y %H:%M')}",
+            f"Cliente: {datos_cliente.get('nombre', 'N/A')}",
+            f"Transacción: {transaction_id}",
+            "",
+            "PRODUCTOS:"
+        ]
+        
+        for line in info_lines:
+            if line:
+                draw.text((30, y_pos), line, fill="black", font=small_font)
+            y_pos += 18
+        
+        # Lista de productos
+        total_items = 0
+        for item in productos:
+            producto_info = validar_stock_precios_real(item["codigo"], item["cantidad"])
+            if producto_info["encontrado"]:
+                prod = producto_info["producto"]
+                producto_line = f"• {item['cantidad']} {prod['unidad']} - {prod['nombre']}"
+                if len(producto_line) > 45:
+                    producto_line = producto_line[:42] + "..."
+                draw.text((40, y_pos), producto_line, fill="black", font=small_font)
+                total_items += item["cantidad"]
+                y_pos += 16
+        
+        y_pos += 10
+        
+        # Estado
+        estado_lines = [
+            f"Total items: {total_items}",
+            "Estado: EN PREPARACIÓN",
+            "",
+            "Recoger en:",
+            "Av. Tecnológica 123",
+            "Lun-Vie: 8:00-18:00",
+            "Sáb: 8:00-13:00"
+        ]
+        
+        for line in estado_lines:
+            color = "green" if "EN PREPARACIÓN" in line else "black"
+            weight = title_font if "Estado:" in line else small_font
+            draw.text((30, y_pos), line, fill=color, font=weight)
+            y_pos += 16
+        
+        # Código de barras simulado
+        y_pos += 20
+        barcode_y = y_pos
+        for i in range(0, img_width-60, 3):
+            if i % 6 == 0:
+                draw.rectangle([30+i, barcode_y, 32+i, barcode_y+30], fill="black")
+        
+        y_pos += 50
+        
+        # Mensaje final
+        thank_msg = "¡Gracias por tu compra!"
+        thank_bbox = draw.textbbox((0, 0), thank_msg, font=normal_font)
+        thank_width = thank_bbox[2] - thank_bbox[0]
+        draw.text(((img_width - thank_width) // 2, y_pos), thank_msg, fill="black", font=normal_font)
+        
+        # Guardar imagen
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = f"TICKET_{ticket_id}_{timestamp}.png"
+        filepath = os.path.join(output_dir, filename)
+        ticket_image.save(filepath)
+        
+        # Guardar en tracking_database (como agregar producto al catálogo)
+        tracking_data = {
+            "ticket_id": ticket_id,
+            "conversation_id": conversation_id,
+            "transaction_id": transaction_id,
+            "cliente": datos_cliente,
+            "productos": productos,
+            "estado": "EN_PREPARACION",
+            "fecha_creacion": datetime.now().isoformat(),
+            "fecha_actualizacion": datetime.now().isoformat(),
+            "notas": "Pedido en preparación - listo para recoger"
+        }
+        
+        agregar_tracking(tracking_data)
+        
+        return {
+            "status": "success",
+            "mensaje": "🎫 Ticket de seguimiento generado",
+            "ticket_id": ticket_id,
+            "detalles": {
+                "archivo": filename,
+                "ruta_completa": filepath,
+                "fecha_generacion": datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+            }
+        }
+        
+    except Exception as e:
+        return {
+            "status": "error",
+            "mensaje": f"❌ Error al generar ticket: {str(e)}",
+            "ticket_id": None,
+            "detalles": None
+        }

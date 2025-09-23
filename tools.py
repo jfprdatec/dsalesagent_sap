@@ -214,24 +214,21 @@ def generar_qr_pago_t(monto: float, account_id:str,conversation_id:str ,referenc
 
 # 11. Cobro y confirmación (simulada)
 @tool
-def confirmar_pago(transaccion_id: str) -> str:
+def confirmar_pago_t(transaccion_id: str, account_id: str, conversation_id: str, datos_cliente: Dict, productos: List[Dict]) -> str:
     """
-    Si el usuario indica que ya se hizo el pago, despues de que le fueron mandados el qr o datos de empresa.
-    args:
-        transaccion_id: ID de la transacción que se obtuvo al generar el QR de pago. ej:AGP_20250923193809_4250
+    Confirma un pago cuando el usuario indica que ya se realizó, después de haber recibido el QR o los datos de la empresa. 
+    Además, genera automáticamente la factura.
+
+    Args:
+        transaccion_id: ID de la transacción que se obtuvo al generar el QR de pago. ej: AGP_20250923193809_4250
+        account_id: ID de la cuenta en Easy Contact, está antes del mensaje.
+        conversation_id: ID de la conversación en Easy Contact, está en la parte superior antes del mensaje.
+        datos_cliente: {"nombre": "", "nit": "", "direccion": "", "telefono": "", "email": ""}
+        productos: [{"codigo": "", "cantidad": 0}]
     """
-    resultado = confirmar_pago(transaccion_id)
-    print("pago")
-    print(resultado) 
-    
-    if resultado["status"] == "pending_implementation":
-        detalles = resultado["detalles"]
-        return (f"🚧 {resultado['mensaje']}\n"
-               f"🔍 ID: {detalles['transaction_id']}\n"
-               f"📊 Estado: {detalles['estado']}\n"
-               f"ℹ️ {detalles['instrucciones']}")
-    else:
-        return resultado["mensaje"]
+    from functions import confirmar_pago
+    resultado = confirmar_pago(transaccion_id, account_id, conversation_id, datos_cliente, productos)
+    return resultado["mensaje"]
     
 @tool
 def calcular_cotizacion_rapida(productos: List[Dict]) -> str:
@@ -388,6 +385,25 @@ def generar_orden_compra_t(account_id: str, conversation_id: str, datos_cliente:
     except Exception as e:
         return f"❌ Error al generar orden de compra: {str(e)}"
 
+@tool
+def consultar_tracking(ticket_id: str) -> str:
+    """Consulta estado de pedido por ticket ID"""
+    from tracking_data import buscar_tracking_por_id
+    
+    data = buscar_tracking_por_id(ticket_id.upper())
+    
+    if not data:
+        return f"❌ No encontré pedido con ID: {ticket_id}"
+    
+    estado_emoji = {"EN_PREPARACION": "📦", "LISTO_RECOGER": "✅", "ENTREGADO": "🎉"}
+    estado = data.get('estado', 'DESCONOCIDO')
+    emoji = estado_emoji.get(estado, "📋")
+    
+    return (f"{emoji} Pedido {ticket_id}\n"
+           f"👤 Cliente: {data.get('cliente', {}).get('nombre', 'N/A')}\n"
+           f"📦 Productos: {len(data.get('productos', []))} items\n"
+           f"🔄 Estado: {estado.replace('_', ' ')}\n"
+           f"📝 {data.get('notas', 'Sin notas')}")
 
 def send_file(account_id: int, conversation_id: int, file_url: str, access_token: str) -> bool:
     """

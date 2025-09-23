@@ -1,0 +1,175 @@
+[
+  {
+    "ticket_id": "AGP-123456-0123",
+    "conversation_id": "conv_123456",
+    "transaction_id": "AGP_20250123_1000",
+    "cliente": {
+      "nombre": "María García",
+      "nit": "87654321"
+    },
+    "productos": [
+      {
+        "codigo": "H-GLISATO",
+        "cantidad": 5
+      }
+    ],
+    "estado": "EN_PREPARACION",
+    "fecha_creacion": "2025-09-23T16:21:22.370984",
+    "notas": "Pedido en preparación"
+  },
+  {
+    "ticket_id": "AGP-789012-0124",
+    "conversation_id": "conv_789012",
+    "transaction_id": "AGP_20250123_1100",
+    "cliente": {
+      "nombre": "Carlos López",
+      "nit": "11223344"
+    },
+    "productos": [
+      {
+        "codigo": "F-LAYER",
+        "cantidad": 10
+      }
+    ],
+    "estado": "LISTO_RECOGER",
+    "fecha_creacion": "2025-09-23T16:21:22.371052",
+    "notas": "Listo para recoger en almacén"
+  },
+  {
+    "ticket_id": "AGP-T_TEST-0923",
+    "conversation_id": "conv_ticket_test",
+    "transaction_id": "AGP_20250123140000_800",
+    "cliente": {
+      "nombre": "Ana Rodríguez",
+      "telefono": "+591 700-22222"
+    },
+    "productos": [
+      {
+        "codigo": "H-SINERGY",
+        "cantidad": 3
+      },
+      {
+        "codigo": "I-TRENCH",
+        "cantidad": 2
+      }
+    ],
+    "estado": "EN_PREPARACION",
+    "fecha_creacion": "2025-09-23T16:21:22.456078",
+    "fecha_actualizacion": "2025-09-23T16:21:22.456092",
+    "notas": "Pedido en preparación - listo para recoger"
+  },
+  {
+    "ticket_id": "AGP-123456-0123",
+    "conversation_id": "conv_123456",
+    "transaction_id": "AGP_20250123_1000",
+    "cliente": {
+      "nombre": "María García",
+      "nit": "87654321"
+    },
+    "productos": [
+      {
+        "codigo": "H-GLISATO",
+        "cantidad": 5
+      }
+    ],
+    "estado": "EN_PREPARACION",
+    "fecha_creacion": "2025-09-23T16:22:34.548051",
+    "notas": "Pedido en preparación"
+  },
+  {
+    "ticket_id": "AGP-789012-0124",
+    "conversation_id": "conv_789012",
+    "transaction_id": "AGP_20250123_1100",
+    "cliente": {
+      "nombre": "Carlos López",
+      "nit": "11223344"
+    },
+    "productos": [
+      {
+        "codigo": "F-LAYER",
+        "cantidad": 10
+      }
+    ],
+    "estado": "LISTO_RECOGER",
+    "fecha_creacion": "2025-09-23T16:22:34.548082",
+    "notas": "Listo para recoger en almacén"
+  },
+  {
+    "ticket_id": "AGP-T_TEST-0923",
+    "conversation_id": "conv_ticket_test",
+    "transaction_id": "AGP_20250123140000_800",
+    "cliente": {
+      "nombre": "Ana Rodríguez",
+      "telefono": "+591 700-22222"
+    },
+    "productos": [
+      {
+        "codigo": "H-SINERGY",
+        "cantidad": 3
+      },
+      {
+        "codigo": "I-TRENCH",
+        "cantidad": 2
+      }
+    ],
+    "estado": "EN_PREPARACION",
+    "fecha_creacion": "2025-09-23T16:22:34.653023",
+    "fecha_actualizacion": "2025-09-23T16:22:34.653054",
+    "notas": "Pedido en preparación - listo para recoger"
+  },
+  {
+    "ticket_id": "AGP-123456-0923",
+    "conversation_id": "conv_test_123456",
+    "transaction_id": "AGP_20250123120000_1500",
+    "cliente": {
+      "nombre": "Juan Pérez",
+      "nit": "12345678",
+      "direccion": "Av. Principal 123, Santa Cruz",
+      "telefono": "+591 700-11111",
+      "email": "juan@example.com"
+    },
+    "productos": [
+      {
+        "codigo": "H-SEAL",
+        "cantidad": 2
+      },
+      {
+        "codigo": "I-NICOXAM",
+        "cantidad": 1
+      }
+    ],
+    "estado": "EN_PREPARACION",
+    "fecha_creacion": "2025-09-23T16:22:39.370644",
+    "fecha_actualizacion": "2025-09-23T16:22:39.370675",
+    "notas": "Pedido en preparación - listo para recoger"
+  },
+  {
+    "ticket_id": "AGP-O_TEST-0923",
+    "conversation_id": "conv_flujo_test",
+    "transaction_id": "AGP_20250923162239_8975",
+    "cliente": {
+      "nombre": "Empresa Agrícola XYZ",
+      "zona": "Santa Cruz Norte",
+      "telefono": "+591 700-33333",
+      "email": "ventas@agricolaxyz.com",
+      "nit": "99887766",
+      "direccion": "Km 10 Carretera Norte"
+    },
+    "productos": [
+      {
+        "codigo": "H-SEAL",
+        "cantidad": 10,
+        "observaciones": "Para maíz"
+      },
+      {
+        "codigo": "F-LAYER",
+        "cantidad": 5,
+        "observaciones": "Control roya"
+      }
+    ],
+    "estado": "EN_PREPARACION",
+    "fecha_creacion": "2025-09-23T16:22:41.534482",
+    "fecha_actualizacion": "2025-09-23T16:22:41.534497",
+    "notas": "Pedido en preparación - listo para recoger"
+  }
+]

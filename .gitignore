@@ -3,3 +3,9 @@ test_functions.py
 /facturas
 /qr_pagos
 /ordenes_compra
+/tickets
+
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
