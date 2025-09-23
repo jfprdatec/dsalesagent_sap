@@ -49,7 +49,7 @@ portafolio_agropartners_2025 = [
         ],
         "dosis": "2.5–3 L/ha",
         "presentaciones": ["20 L", "200 L"],
-        "imagen_url": "https://tu-servidor.com/imagenes/glisato.jpg"
+        "imagen_url": "https://drive.google.com/uc?export=view&1ppBGy-ghrg_eLAJP_RLO5rawrzoHrKtE"
     },
     {
         "codigo": "I-NICOXAM",
@@ -82,7 +82,7 @@ portafolio_agropartners_2025 = [
         "plagas_objetivo": ["Ácaro"],
         "dosis": "0.11–0.14 L/ha",
         "presentaciones": ["5 L", "10 L"],
-        "imagen_url": "https://tu-servidor.com/imagenes/mexin.jpg"
+        "imagen_url": "https://drive.google.com/uc?export=view&id=1dUBgzkVmvUCwNfDgDqvZUspQex0RTZ-5"
     },
     {
         "codigo": "I-FENPRONIL",
@@ -93,7 +93,7 @@ portafolio_agropartners_2025 = [
         "plagas_objetivo": ["Picudo gris pequeño", "Trips"],
         "dosis": "45–60 g/100 kg de semilla (tratamiento); 80 g/ha (folio)",
         "presentaciones": ["1 kg"],
-        "imagen_url": "https://tu-servidor.com/imagenes/fenpronil.jpg"
+        "imagen_url": "https://drive.google.com/uc?export=view&id=1RamXHjpO5hxzquTp31sCoxqNU696zC2V"
     },
     {
         "codigo": "I-NOATO",
@@ -104,7 +104,7 @@ portafolio_agropartners_2025 = [
         "plagas_objetivo": ["Pegador de hoja"],
         "dosis": "0.125–0.2 kg/ha",
         "presentaciones": ["1 kg"],
-        "imagen_url": "https://tu-servidor.com/imagenes/noato.jpg"
+        "imagen_url": "https://drive.google.com/uc?export=view&id=1SryxM7_XSQcY_m-P9-M2Mrn7IVN28yRq"
     },
     {
         "codigo": "F-LAYER",
@@ -115,7 +115,7 @@ portafolio_agropartners_2025 = [
         "plagas_objetivo": ["Roya Asiática", "Enfermedades de fin de ciclo"],
         "dosis": "2–3 kg/ha",
         "presentaciones": ["20 kg"],
-        "imagen_url": "https://tu-servidor.com/imagenes/layer.jpg"
+        "imagen_url": "https://drive.google.com/uc?export=view&id=15tV12jvLAs-TlJIULGDM1OLhg3bJ2gBq"
     }
 ]
 

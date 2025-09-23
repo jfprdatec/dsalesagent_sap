@@ -23,7 +23,8 @@ from tools import (
     confirmar_orden,
     send_pdf_catalog,
     generar_factura_t,
-    generar_orden_compra_t
+    generar_orden_compra_t,
+    consultar_tracking
 )
 from time import sleep
 
@@ -219,7 +220,8 @@ tools = [
     confirmar_orden,
     send_pdf_catalog,
     generar_factura_t,
-    generar_orden_compra_t
+    generar_orden_compra_t,
+    consultar_tracking
 ]
 agent = create_react_agent(model, tools, checkpointer=memory, state_modifier=system_prompt)
 

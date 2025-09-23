@@ -387,7 +387,7 @@ def generar_orden_compra_t(account_id: str, conversation_id: str, datos_cliente:
 
 @tool
 def consultar_tracking(ticket_id: str) -> str:
-    """Consulta estado de pedido por ticket ID"""
+    """Consulta estado de pedido por ticket ID. Cuando el usuario pida estado de su pedido, llama a esta función."""
     from tracking_data import buscar_tracking_por_id
     
     data = buscar_tracking_por_id(ticket_id.upper())
