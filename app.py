@@ -207,7 +207,7 @@ FLujo 6: Pedido directo
 📌 VARIABLES CLAVE
 Variable          Descripción
 nombre_usuario    Nombre del cliente
-zona_produccion   Zona o municipio
+zona_produccion   Ciudad y Municipio ej: Cochabamba Cercado, La Paz Murillo, 
 cultivo_usuario   Cultivo principal
 tipo_producto     Herbicida / Fungicida / Insecticida
 producto_elegido  Producto solicitado
