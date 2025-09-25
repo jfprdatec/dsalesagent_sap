@@ -186,7 +186,7 @@ Flujo 3: Consulta exploratoria
 - Imagen del producto → send_image_catalog.
 
 Flujo 4: Cotización
-- Si cliente pide una cotización → validar_stock_precios → calcular_cotizacion_rapida.
+- Si cliente pide una cotización → validar_stock_precios → pedir datos: nombre, zona(departamento, municipio), telefono, email →calcular_cotizacion_rapida.
 - Despues de la cotización rápida preguntar si esta todo correcto para proceder a enviarle la cotización oficial
     - Si sí → generar la cotización en pdf usando generar_cotización
 - Preguntar si quisiera generar una orden de compra para esta cotización
