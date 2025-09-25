@@ -124,10 +124,23 @@ def generar_cotizacion(account_id:str, conversation_id:str, datos_cliente: Dict,
     Genera un documento PDF de cotización profesional con datos reales. Se llama a esta funcion una vez el usuario da su confirmacion en la cotización rápida.
     
     Args:
-        account_id: ID de la cuenta de Easy Contact, esta antes del mensaje.
-        conversation_id: ID de la conversación en Easy Contact, esta en la parte superior antes del mensaje
-        datos_cliente: {"nombre": "", "zona": "", "telefono": "", "email": ""}
-        productos: [{"codigo": "", "cantidad": 0, "observaciones": ""}]
+        account_id (int): ID de la cuenta de Easy Contact. Se obtiene antes del mensaje.
+        conversation_id (int): ID de la conversación en Easy Contact. Se encuentra en la parte superior antes del mensaje.
+        datos_cliente (dict): Información del cliente en el formato:
+            {
+                "nombre": str,
+                "zona": str,
+                "telefono": str,
+                "email": str
+            }
+        productos (list): Lista de productos solicitados en el formato:
+            [
+                {
+                    "codigo": str,
+                    "cantidad": float,   # Cantidad expresada en kilogramos (kg), NO en presentaciones
+                    "observaciones": str
+                }
+            ]
     """
     try:
         resultado = generar_cotizacion_simulada(datos_cliente, productos)
@@ -236,6 +249,11 @@ def calcular_cotizacion_rapida(productos: List[Dict]) -> str:
     Calcula un resumen rápido de cotización sin generar PDF.
     Útil para dar estimaciones rápidas al cliente.
     Llama a esta función cuando el usuario pida una cotización. una vez confirmada, se llama a generar_cotizacion.
+    El precio de cada producto puede estar expresado en base a litros (L) o kilogramos (kg).
+        - La cantidad final debe calcularse según la presentación:
+            Ejemplo: si son 2 presentaciones de 20L, la cantidad total será 40 litros.
+        - El total del producto se calcula como:
+            (cantidad_final en L o kg) * (precio unitario por L o kg).
     """
     try:
         resumen = calcular_resumen_cotizacion(productos)
