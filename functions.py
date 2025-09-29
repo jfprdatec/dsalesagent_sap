@@ -192,9 +192,9 @@ def generar_cotizacion_simulada(datos_cliente: Dict, productos: List[Dict], outp
         story.append(Spacer(1, 10))
         
         # Información de la empresa
-        story.append(Paragraph("AgroPartners", company_style))
+        story.append(Paragraph("New Chem", company_style))
         story.append(Paragraph("Av. Tecnológica 123, Santa Cruz - Bolivia", contact_style))
-        story.append(Paragraph("Tel: +591 3 333 3333 • Email: contacto@agropartners.com.bo", contact_style))
+        story.append(Paragraph("Tel: +591 3 333 3333 • Email: contacto@newchem.com.bo", contact_style))
         story.append(Spacer(1, 20))
         
         # Generar número de cotización
@@ -341,7 +341,7 @@ def generar_cotizacion_simulada(datos_cliente: Dict, productos: List[Dict], outp
         # Firmas
         firma_table = Table([
             ["______________________________", "______________________________"],
-            [Paragraph("Firma y Sello AgroPartners", styles['Normal']), 
+            [Paragraph("Firma y Sello New Chem", styles['Normal']), 
              Paragraph("Firma del Cliente", styles['Normal'])]
         ], colWidths=[260, 260])
         
@@ -400,7 +400,7 @@ def generar_qr_pago(monto: float, referencia: str = None, output_dir: str = "qr_
         
         # Datos para el QR (formato simple para pruebas)
         qr_data = {
-            "empresa": "AgroPartners",
+            "empresa": "New Chem",
             "monto": monto,
             "moneda": "BOB",
             "referencia": referencia or f"Pago-{timestamp}",
@@ -410,7 +410,7 @@ def generar_qr_pago(monto: float, referencia: str = None, output_dir: str = "qr_
         }
         
         # Convertir a string para QR
-        qr_string = f"AgroPartners|{monto}BOB|{qr_data['referencia']}|{transaction_id}|{qr_data['fecha']}"
+        qr_string = f"New Chem|{monto}BOB|{qr_data['referencia']}|{transaction_id}|{qr_data['fecha']}"
         
         # Generar QR code
         qr = qrcode.QRCode(
@@ -441,7 +441,7 @@ def generar_qr_pago(monto: float, referencia: str = None, output_dir: str = "qr_
             small_font = ImageFont.load_default()
         
         # Título
-        title = "AGROPARTNERS"
+        title = "NEW CHEM"
         title_bbox = draw.textbbox((0, 0), title, font=title_font)
         title_width = title_bbox[2] - title_bbox[0]
         draw.text(((img_width - title_width) // 2, 20), title, fill="green", font=title_font)
@@ -549,8 +549,8 @@ def generar_factura(datos_cliente: Dict, productos: List[Dict], datos_pago: Dict
             rightMargin=15*mm,
             topMargin=12*mm,
             bottomMargin=12*mm,
-            title=f"Factura AgroPartners {factura_num}",
-            author="AgroPartners S.R.L."
+            title=f"Factura New Chem {factura_num}",
+            author="New Chem S.R.L."
         )
         
         styles = getSampleStyleSheet()
@@ -565,7 +565,7 @@ def generar_factura(datos_cliente: Dict, productos: List[Dict], datos_pago: Dict
         
         # Encabezado empresa vs datos fiscales
         left_rows = [
-            [Paragraph("<b>AGROPARTNERS S.R.L.</b>", styles['Heading3'])],
+            [Paragraph("<b>New Chem S.R.L.</b>", styles['Heading3'])],
             [Paragraph("CASA MATRIZ", bold)],
             [Paragraph("Av. Tecnológica 123, Santa Cruz - Bolivia", val)],
             [Paragraph("Teléfono: +591 3 333 3333", val)],
@@ -810,7 +810,7 @@ def generar_orden_compra(datos_cliente: Dict, productos: List[Dict], datos_empre
             topMargin=15*mm,
             bottomMargin=15*mm,
             title=f"Orden de Compra {orden_num}",
-            author="AgroPartners S.R.L."
+            author="New Chem S.R.L."
         )
         
         styles = getSampleStyleSheet()
@@ -851,7 +851,7 @@ def generar_orden_compra(datos_cliente: Dict, productos: List[Dict], datos_empre
         elements = []
         
         logo_table = Table([
-            [Paragraph("AGROPARTNERS", normal_style), Paragraph("ORDEN DE COMPRA", title_style)]
+            [Paragraph("New Chem", normal_style), Paragraph("ORDEN DE COMPRA", title_style)]
         ], colWidths=[40*mm, 140*mm])
         
         logo_table.setStyle(TableStyle([
@@ -910,9 +910,9 @@ def generar_orden_compra(datos_cliente: Dict, productos: List[Dict], datos_empre
         proveedor_data = [
             [
                 Paragraph("<b>PROVEEDOR:</b>", header_style),
-                Paragraph("AgroPartners S.R.L.", normal_style),
+                Paragraph("New Chem S.R.L.", normal_style),
                 Paragraph("<b>CORREO:</b>", header_style),
-                Paragraph("contacto@agropartners.com", normal_style)
+                Paragraph("contacto@newchem.com", normal_style)
             ],
             [
                 Paragraph("<b>NIT N°:</b>", header_style),
@@ -924,7 +924,7 @@ def generar_orden_compra(datos_cliente: Dict, productos: List[Dict], datos_empre
                 Paragraph("<b>DIRECCIÓN:</b>", header_style),
                 Paragraph("Av. Tecnológica 123, Santa Cruz - Bolivia", normal_style),
                 Paragraph("<b>CONTACTO VENTAS:</b>", header_style),
-                Paragraph("AgroPartners Ventas", normal_style)
+                Paragraph("New Chem Ventas", normal_style)
             ],
             [
                 Paragraph("", normal_style),
@@ -1102,7 +1102,7 @@ def generar_orden_compra(datos_cliente: Dict, productos: List[Dict], datos_empre
                 "ruta_completa": filepath,
                 "numero_orden": orden_num,
                 "cliente": datos_cliente.get("nombre", "Sin nombre"),
-                "proveedor": "AgroPartners S.R.L.",
+                "proveedor": "New Chem S.R.L.",
                 "subtotal_bs": subtotal_general,
                 "iva_bs": iva_monto,
                 "total_bs": total_final,
@@ -1178,7 +1178,7 @@ def generar_ticket_seguimiento(datos_cliente: Dict, productos: List[Dict], trans
         y_pos += 35
         
         # Logo/Empresa
-        company = "AGROPARTNERS"
+        company = " NEW CHEM"
         company_bbox = draw.textbbox((0, 0), company, font=normal_font)
         company_width = company_bbox[2] - company_bbox[0]
         draw.text(((img_width - company_width) // 2, y_pos), company, fill="green", font=normal_font)
