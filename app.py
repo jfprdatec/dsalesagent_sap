@@ -371,41 +371,33 @@ def handle_webhook():
         return jsonify({"status": "error", "message": str(e)}), 500
 
 def process_easy_audio(audio_url, sender_id):
-    """Descarga y procesa el archivo de audio de easy_contact con Whisper, con reintentos."""
-
-    retries = 3  # Número de reintentos
-    delay = 1  # Retraso entre reintentos en segundos
+    retries = 3
+    delay = 1
 
     for attempt in range(retries):
         try:
-            # Intentar descargar el archivo de audio
-            audio_response = requests.get(audio_url)
-            audio_response.raise_for_status()  # Esto lanza una excepción si la respuesta no es 200
+            audio_response = requests.get(audio_url, timeout=10)
+            audio_response.raise_for_status()
 
-            # Guardar el audio en un archivo temporal
             audio_path = f"/tmp/{sender_id}.ogg"
             with open(audio_path, "wb") as audio_file:
                 audio_file.write(audio_response.content)
 
-            # Enviar el audio a OpenAI para transcripción
             with open(audio_path, "rb") as audio_file:
                 transcript = client.audio.transcriptions.create(
                     model="whisper-1",
                     file=audio_file
                 )
-            print(transcript.text)
 
             return transcript.text
-        except requests.exceptions.RequestException as e:
-            print(f"Error al intentar descargar el archivo (intento {attempt + 1}/{retries}): {e}")
+
+        except Exception as e:
+            print(f"Error audio (intento {attempt + 1}/{retries}): {e}")
+
             if attempt < retries - 1:
-                print(f"Reintentando en {delay} segundos...")
                 sleep(delay)
             else:
-                return "Error al descargar el archivo de audio."
-        except Exception as e:
-            print(f"Error al procesar el archivo de audio: {e}")
-            return "Error al transcribir el audio."
+                return "No pude procesar el audio, ¿puedes intentar nuevamente?"
 #Detectar canal easycontact
 def detect_channel(data):
     if data.get("conversation", {}).get("channel") == "Channel::WebWidget":
