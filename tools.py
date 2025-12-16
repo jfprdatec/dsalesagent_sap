@@ -18,9 +18,9 @@ from functions import (
     generar_orden_compra
 )
 
-API_EASY_CONTACT="3HEfwgZ9EQoRLJrkmCtUf4rY"
+API_EASY_CONTACT="6jkU1GAKaDCmkiqK81kSaunc"
 
-BASE_RESPONSE_URL = "https://easycontact.top/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
+BASE_RESPONSE_URL = "https://server.dcontact.cloud/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
 
 from catalogo_agropartners import portafolio_agropartners_2025
 
@@ -290,7 +290,7 @@ def confirmar_orden(cliente: str, productos: List[str], cantidades: List[int]) -
 @tool
 def send_pdf_catalog(account_id: str, conversation_id: str) -> str:
     """
-    Envía el catálogo PDF completo al usuario mediante EasyContact. Cuando el usuario pida el catálogo completo, llama a esta función.
+    Envía el catálogo PDF completo al usuario mediante Dcontact. Cuando el usuario pida el catálogo completo, llama a esta función.
     """
     pdf_url = "https://drive.google.com/uc?export=download&id=1Qdh9QTzN91EmdCXcYYxhuVW620DJaTTi"
 
@@ -427,7 +427,7 @@ def send_file(account_id: int, conversation_id: int, file_url: str, access_token
     """
     Envía cualquier tipo de archivo a Chatwoot / Easy Contact usando /app/tmp y nombres únicos.
     """
-    url = f"https://easycontact.top/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
+    url = f"https://server.dcontact.cloud/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
     headers = {"api_access_token": access_token}
 
     try:
@@ -473,7 +473,7 @@ def send_local_file(account_id: int, conversation_id: int, local_path: str, acce
     """
     import shutil
 
-    url = f"https://easycontact.top/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
+    url = f"https://server.dcontact.cloud/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
     headers = {"api_access_token": access_token}
 
     try:
@@ -502,6 +502,7 @@ def send_local_file(account_id: int, conversation_id: int, local_path: str, acce
     except Exception as e:
         print("Error al enviar archivo local:", str(e))
         return False
+
 
 
 
