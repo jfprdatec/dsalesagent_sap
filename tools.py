@@ -18,9 +18,9 @@ from functions import (
     generar_orden_compra
 )
 
-API_EASY_CONTACT="6jkU1GAKaDCmkiqK81kSaunc"
+API_EASY_CONTACT="pYa5tCGjrVjfcgk1i9zwVrH3"
 
-BASE_RESPONSE_URL = "https://server.dcontact.cloud/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
+BASE_RESPONSE_URL = "https://dev.dcontact.cloud/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
 
 from catalogo_agropartners import portafolio_agropartners_2025
 
@@ -427,7 +427,7 @@ def send_file(account_id: int, conversation_id: int, file_url: str, access_token
     """
     Envía cualquier tipo de archivo a Chatwoot / Easy Contact usando /app/tmp y nombres únicos.
     """
-    url = f"https://server.dcontact.cloud/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
+    url = f"https://dev.dcontact.cloud/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
     headers = {"api_access_token": access_token}
 
     try:
@@ -473,7 +473,7 @@ def send_local_file(account_id: int, conversation_id: int, local_path: str, acce
     """
     import shutil
 
-    url = f"https://server.dcontact.cloud/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
+    url = f"https://dev.dcontact.cloud/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
     headers = {"api_access_token": access_token}
 
     try:
@@ -502,6 +502,7 @@ def send_local_file(account_id: int, conversation_id: int, local_path: str, acce
     except Exception as e:
         print("Error al enviar archivo local:", str(e))
         return False
+
 
 
 
