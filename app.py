@@ -28,7 +28,7 @@ from tools import (
 )
 from time import sleep
 from latitude_sdk import Latitude, LatitudeOptions, RunPromptOptions
-
+import asyncio
 
 load_dotenv()
 
@@ -60,12 +60,8 @@ latitude = Latitude(
 )
 
 
-def get_system_prompt_from_latitude():
-    """
-    Obtiene el prompt publicado en Latitude
-    y lo usa como system_prompt para LangGraph
-    """
-    result = latitude.prompts.run(
+async def get_system_prompt_from_latitude_async():
+    result = await latitude.prompts.run(
         LATITUDE_PROMPT_SLUG,
         RunPromptOptions(
             version_uuid=LATITUDE_PROMPT_VERSION,
@@ -82,7 +78,8 @@ def get_system_prompt_from_latitude():
     return result.response.text
 
 
-system_prompt_from_latitude = get_system_prompt_from_latitude()
+system_prompt_from_latitude = asyncio.run(get_system_prompt_from_latitude_async())
+
 
 tools = [
     info_empresa,
