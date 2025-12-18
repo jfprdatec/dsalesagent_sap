@@ -71,7 +71,16 @@ async def get_system_prompt_from_latitude_async():
 
 
 
-system_prompt_from_latitude = asyncio.run(get_system_prompt_from_latitude_async())
+# Intentamos cargar Latitude sin romper la app 
+try:
+
+    system_prompt_from_latitude = asyncio.run(get_system_prompt_from_latitude_async())
+    print("Prompt de Latitude cargado.")
+    print(f"Contenido del prompt: {system_prompt_from_latitude[:100]}...") # Imprime solo el inicio
+except Exception as e:
+    print("ERROR al llamar a Latitude")
+    print(f"Detalle del error: {str(e)}")
+    system_prompt_from_latitude = "Eres un asistente virtual de Agropartners."
 
 
 tools = [
@@ -266,7 +275,7 @@ def detect_channel(data):
 
 
 if __name__ == '__main__':
-    app.run(debug=True, host="0.0.0.0", port=int(os.environ.get("PORT", 7000)))
-
-
-
+    # Cloud Run pasará el puerto 8080 aquí automáticamente
+    port = int(os.environ.get("PORT", 7000)) 
+    print(f"🚀 Servidor arrancando en el puerto: {port}")
+    app.run(debug=True, host="0.0.0.0", port=port)
