@@ -64,18 +64,11 @@ async def get_system_prompt_from_latitude_async():
     result = await latitude.prompts.run(
         LATITUDE_PROMPT_SLUG,
         RunPromptOptions(
-            version_uuid=LATITUDE_PROMPT_VERSION,
-            parameters={
-                "nombre_usuario": "",
-                "zona_produccion": "",
-                "cultivo_usuario": "",
-                "tipo_producto": "",
-                "producto_elegido": "",
-                "cantidad_usuario": ""
-            }
+            version_uuid=LATITUDE_PROMPT_VERSION
         )
     )
     return result.response.text
+
 
 
 system_prompt_from_latitude = asyncio.run(get_system_prompt_from_latitude_async())
