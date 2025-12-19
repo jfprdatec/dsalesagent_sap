@@ -18,7 +18,7 @@ from functions import (
     generar_orden_compra
 )
 
-API_EASY_CONTACT="pYa5tCGjrVjfcgk1i9zwVrH3"
+API_EASY_CONTACT="7Gk7RJxUYAQCG3HAwXJwHtZt"
 
 BASE_RESPONSE_URL = "https://dev.dcontact.cloud/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
 
@@ -502,6 +502,7 @@ def send_local_file(account_id: int, conversation_id: int, local_path: str, acce
     except Exception as e:
         print("Error al enviar archivo local:", str(e))
         return False
+
 
 
 
