@@ -86,7 +86,7 @@ def send_image_catalog(codigo: str, account_id: str, conversation_id: str) -> st
         - ID único de la conversación en la cuenta.
         - Se encuentra en la parte superior antes del mensaje.
     """
-    access_token = "3HEfwgZ9EQoRLJrkmCtUf4rY"
+    access_token = "7Gk7RJxUYAQCG3HAwXJwHtZt"
     codigo = codigo.strip().lower()
     item = next(
         (prod for prod in portafolio_agropartners_2025 if prod["codigo"].lower() == codigo),
@@ -154,7 +154,7 @@ def generar_cotizacion(account_id:str, conversation_id:str, datos_cliente: Dict,
                 account_id,
                 conversation_id,
                 filepath,   # O si necesitas subirlo primero a un servidor accesible, usar esa URL
-                access_token="3HEfwgZ9EQoRLJrkmCtUf4rY"
+                access_token="7Gk7RJxUYAQCG3HAwXJwHtZt"
             )
             
             if exito_envio:
@@ -208,7 +208,7 @@ def generar_qr_pago_t(monto: float, account_id:str,conversation_id:str ,referenc
         account_id,
         conversation_id,
         filepath,   # O si necesitas subirlo primero a un servidor accesible, usar esa URL
-        access_token="3HEfwgZ9EQoRLJrkmCtUf4rY"
+        access_token="7Gk7RJxUYAQCG3HAwXJwHtZt"
     )
     
     if exito_envio:
@@ -326,7 +326,7 @@ def generar_factura_t(account_id: str, conversation_id: str, datos_cliente: Dict
                 account_id,
                 conversation_id,
                 filepath,   # O si necesitas subirlo primero a un servidor accesible, usar esa URL
-                access_token="3HEfwgZ9EQoRLJrkmCtUf4rY"
+                access_token="7Gk7RJxUYAQCG3HAwXJwHtZt"
             )
             
             if exito_envio:
@@ -380,7 +380,7 @@ def generar_orden_compra_t(account_id: str, conversation_id: str, datos_cliente:
                 account_id,
                 conversation_id,
                 filepath,
-                access_token="3HEfwgZ9EQoRLJrkmCtUf4rY"
+                access_token="7Gk7RJxUYAQCG3HAwXJwHtZt"
             )
             
             if exito_envio:
@@ -502,6 +502,7 @@ def send_local_file(account_id: int, conversation_id: int, local_path: str, acce
     except Exception as e:
         print("Error al enviar archivo local:", str(e))
         return False
+
 
 
 
