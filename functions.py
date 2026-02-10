@@ -14,8 +14,108 @@ import base64
 
 # Importar catálogo actualizado
 from catalogo_agropartners_test import portafolio_agropartners_2025, buscar_producto_por_codigo
+from catalogo_datec import catalogo_datec, buscar_producto_por_codigo_o_parte, buscar_productos_por_texto
 from tracking_data import agregar_tracking, buscar_tracking_por_id
 
+
+# =============================================================================
+# DATEC - VALIDACIÃ“N DE STOCK Y PRECIOS
+# =============================================================================
+
+def _normalizar_tipo_cliente(tipo_cliente: str) -> str:
+    if not tipo_cliente:
+        return ""
+    t = tipo_cliente.strip().lower()
+    if "externo" in t or "no registrado" in t:
+        return "externo"
+    if "corpor" in t:
+        return "corporativo"
+    if "canal" in t or "partner" in t:
+        return "canal"
+    return ""
+
+
+def validar_stock_precios_datec(codigo: str, cantidad: int, tipo_cliente: str) -> Dict:
+    """
+    ValidaciÃ³n de stock y precios para DATEC.
+    Retorna precio en Bs por tipo de cliente. Stock sujeto a confirmaciÃ³n.
+    """
+    tipo = _normalizar_tipo_cliente(tipo_cliente)
+    if not tipo:
+        return {
+            "ok": False,
+            "message": "Para cotizar necesito tu tipo de cliente: Externo, Corporativo o Canal."
+        }
+
+    producto = buscar_producto_por_codigo_o_parte(codigo)
+    if not producto:
+        return {
+            "ok": False,
+            "message": f"âŒ No encontrÃ© el producto con cÃ³digo o parte: {codigo}"
+        }
+
+    precio_unit = producto["precios_bs"][tipo]
+    total = precio_unit * cantidad
+    return {
+        "ok": True,
+        "producto": producto,
+        "precios": {
+            "precio_unitario_bs": precio_unit,
+            "precio_total_bs": total,
+            "precio_total_formatted": f"{total:,.2f} Bs"
+        },
+        "message": (
+            f"âœ… {producto['descripcion']}\n"
+            f"â€¢ Tipo cliente: {tipo.capitalize()}\n"
+            f"â€¢ Precio unitario: {precio_unit:,.2f} Bs\n"
+            f"â€¢ Total ({cantidad}): {total:,.2f} Bs\n"
+            f"â€¢ Stock: sujeto a confirmaciÃ³n en cotizaciÃ³n"
+        )
+    }
+
+
+def calcular_resumen_cotizacion_datec(productos: List[Dict], tipo_cliente: str) -> Dict:
+    """
+    Calcula resumen de cotizaciÃ³n para DATEC sin generar PDF.
+    """
+    tipo = _normalizar_tipo_cliente(tipo_cliente)
+    if not tipo:
+        return {
+            "ok": False,
+            "message": "Para cotizar necesito tu tipo de cliente: Externo, Corporativo o Canal."
+        }
+
+    total_bs = 0.0
+    items = []
+    no_encontrados = 0
+
+    for item in productos:
+        codigo = item.get("codigo") or item.get("nro_parte") or ""
+        cantidad = int(item.get("cantidad", 0))
+        producto = buscar_producto_por_codigo_o_parte(codigo)
+        if not producto:
+            no_encontrados += 1
+            continue
+        precio_unit = producto["precios_bs"][tipo]
+        subtotal = precio_unit * cantidad
+        total_bs += subtotal
+        items.append({
+            "codigo": producto["codigo"],
+            "nro_parte": producto["nro_parte"],
+            "descripcion": producto["descripcion"],
+            "cantidad": cantidad,
+            "precio_unitario_bs": precio_unit,
+            "subtotal_bs": subtotal
+        })
+
+    return {
+        "ok": True,
+        "tipo_cliente": tipo,
+        "total_bs": total_bs,
+        "total_formatted": f"{total_bs:,.2f} Bs",
+        "items": items,
+        "no_encontrados": no_encontrados
+    }
 
 # =============================================================================
 # VALIDACIÓN DE STOCK Y PRECIOS REAL

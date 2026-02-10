@@ -1,5 +1,6 @@
 flask
 requests
+flask-cors
 langchain-openai
 langgraph==0.3.20
 langsmith
@@ -9,4 +10,3 @@ python-dotenv
 reportlab
 Pillow
 qrcode[pil]
-latitude-sdk

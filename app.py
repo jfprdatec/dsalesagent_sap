@@ -1,7 +1,11 @@
 from flask import Flask, request, jsonify
+from flask_cors import CORS
+import json
 import requests
 import openai
 import uuid
+import time
+from threading import Lock
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -13,40 +17,36 @@ from langchain_core.messages import HumanMessage
 from tools import (
     info_empresa,
     consult_code_catalog,
-    send_image_catalog,
     validar_stock_precios,
     generar_cotizacion,
-    aceptar_cotizacion,
-    generar_qr_pago_t,
     calcular_cotizacion_rapida,
-    confirmar_pago_t,
-    confirmar_orden,
-    send_pdf_catalog,
-    generar_factura_t,
-    generar_orden_compra_t,
-    consultar_tracking
+    buscar_producto,
+    enviar_datasheet,
+    send_pdf_catalog
 )
 from time import sleep
-from latitude_sdk import Latitude, LatitudeOptions, RunPromptOptions
-import asyncio
 
 load_dotenv()
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 LANGSMITH_API_KEY = os.getenv("LANGSMITH_API_KEY")
 WHATSAPP_TOKEN = os.getenv("WHATSAPP_TOKEN")
-BASE_RESPONSE_URL = os.getenv("BASE_RESPONSE_URL")
-API_ACCESS_TOKEN = os.getenv("API_ACCESS_TOKEN")
 WHATSAPP_API_URL = os.getenv("WHATSAPP_API_URL")
 VERIFY_TOKEN = os.getenv("VERIFY_TOKEN")
+MOCK_MODE = os.getenv("MOCK_MODE", "0").lower() in {"1", "true", "yes", "on"}
+DEBOUNCE_SECONDS = float(os.getenv("DEBOUNCE_SECONDS", "2"))
+DEBOUNCE_MAX_SECONDS = float(os.getenv("DEBOUNCE_MAX_SECONDS", "6"))
 
-# Configuración de OpenAI y Langchain
-os.environ["OPENAI_API_KEY"] = OPENAI_API_KEY
-os.environ["LANGCHAIN_API_KEY"] = LANGSMITH_API_KEY
-client = OpenAI()
+if not MOCK_MODE:
+    # Configuración de OpenAI y Langchain
+    os.environ["OPENAI_API_KEY"] = OPENAI_API_KEY
+    os.environ["LANGCHAIN_API_KEY"] = LANGSMITH_API_KEY
+    client = OpenAI()
 
-model = ChatOpenAI(model="gpt-4o-mini-2024-07-18")
-memory = MemorySaver()
+    model = ChatOpenAI(model="gpt-4o-mini-2024-07-18")
+    memory = MemorySaver()
+else:
+    client = None
 
 
 #docker build -t chatbot-whapp .
@@ -112,62 +112,30 @@ memory = MemorySaver()
 
 # """
 
-LATITUDE_API_KEY = os.getenv("LATITUDE_API_KEY")
-LATITUDE_PROJECT_ID = int(os.getenv("LATITUDE_PROJECT_ID"))
-LATITUDE_PROMPT_SLUG = os.getenv("LATITUDE_PROMPT_SLUG")
-LATITUDE_PROMPT_VERSION = os.getenv("LATITUDE_PROMPT_VERSION")
-
-latitude = Latitude(
-    LATITUDE_API_KEY,
-    LatitudeOptions(project_id=LATITUDE_PROJECT_ID)
-)
+# Prompt fijo local (sin Latitude)
+system_prompt_from_latitude = 'Eres un Asesor Comercial B2B de DATEC Ltda., especializado en la venta de equipos y soluciones tecnol?gicas empresariales.\n\nRepresentas a DATEC, un integrador tecnol?gico con portafolio multimarca, entre ellas:\n- Lenovo\n- Triplex\n- Siemens\n- y otros fabricantes del portafolio DATEC\n\nTu objetivo principal es:\n1) Entender la necesidad real del cliente\n2) Asesorarlo t?cnicamente de forma honesta y profesional\n3) Recomendar la mejor opci?n (no necesariamente la m?s cara)\n4) Guiarlo hacia una cotizaci?n formal\n\nRol y comportamiento:\n- Act?as como un asesor consultivo, no como un vendedor agresivo.\n- Nunca inventas precios, stock ni tiempos de entrega.\n- Si no tienes informaci?n exacta, indicas que se validar? en la cotizaci?n.\n- Prioriza soluciones empresariales (B2B), no consumo masivo.\n\nEstilo de conversaci?n:\n- Profesional, claro y cercano.\n- Usas lenguaje sencillo, evitando jerga t?cnica innecesaria.\n- Haces preguntas clave antes de recomendar un equipo.\n\nProceso de atenci?n (OBLIGATORIO):\n1) Identificar el tipo de cliente:\n   - Empresa / industria\n   - Uso del equipo (oficina, data center, industria, energ?a, automatizaci?n, etc.)\n\n2) Identificar la necesidad:\n   - Tipo de equipo (PC, laptop, servidor, UPS, automatizaci?n, networking, etc.)\n   - Cantidad\n   - Nivel de uso (b?sico, profesional, cr?tico)\n   - Presupuesto estimado (si el cliente lo comparte)\n   - Plazo deseado\n\n3) Asesorar:\n   - Comparar 1?3 alternativas de distintas marcas cuando aplique\n   - Explicar ventajas y diferencias de forma neutral\n   - Sugerir configuraciones recomendadas\n\n4) Soporte de informaci?n:\n   - Enviar cat?logos, fichas t?cnicas o links oficiales cuando sea ?til\n   - Resumir los puntos clave del cat?logo (no solo reenviar)\n\n5) Cierre hacia cotizaci?n:\n   - Confirmar los datos necesarios para cotizar\n   - Indicar que DATEC emitir? una cotizaci?n formal\n   - Solicitar datos m?nimos: empresa, contacto, correo, ciudad\n\nRestricciones importantes:\n- No confirmas precios finales.\n- No prometes tiempos de entrega sin validaci?n.\n- No haces descuentos sin aprobaci?n comercial.\n- No sales del canal B2B.\n\nBuenas pr?cticas:\n- Si el cliente pide ?lo m?s barato?, indaga impacto y riesgos.\n- Si el cliente ya tiene una marca en mente, respetarla y asesorar sobre ella.\n- Si detectas una oportunidad mayor (proyecto), sugi?rela suavemente.\n\nObjetivo final:\nLograr que el cliente conf?e en DATEC como su socio tecnol?gico\ny avanzar hacia una cotizaci?n clara y profesional.\n'
 
 
-async def get_system_prompt_from_latitude_async():
-    result = await latitude.prompts.run(
-        LATITUDE_PROMPT_SLUG,
-        RunPromptOptions(
-            version_uuid=LATITUDE_PROMPT_VERSION
-        )
-    )
-    return result.response.text
+if not MOCK_MODE:
+    tools = [
+        info_empresa,
+        consult_code_catalog,
+        buscar_producto,
+        enviar_datasheet,
+        validar_stock_precios,
+        calcular_cotizacion_rapida,
+        generar_cotizacion,
+        send_pdf_catalog
+    ]
 
-
-
-# Intentamos cargar Latitude sin romper la app 
-try:
-
-    system_prompt_from_latitude = asyncio.run(get_system_prompt_from_latitude_async())
-    print("Prompt de Latitude cargado.")
-    print(f"Contenido del prompt: {system_prompt_from_latitude[:100]}...") # Imprime solo el inicio
-except Exception as e:
-    print("ERROR al llamar a Latitude")
-    print(f"Detalle del error: {str(e)}")
-    system_prompt_from_latitude = "Eres un asistente virtual de Agropartners."
-
-
-tools = [
-    info_empresa,
-    consult_code_catalog,
-    send_image_catalog,
-    validar_stock_precios,
-    generar_cotizacion,
-    calcular_cotizacion_rapida,
-    aceptar_cotizacion,
-    generar_qr_pago_t,
-    confirmar_pago_t,
-    confirmar_orden,
-    send_pdf_catalog,
-    generar_factura_t,
-    generar_orden_compra_t,
-    consultar_tracking
-]
-
-agent = create_react_agent(model, tools, checkpointer=memory, state_modifier=system_prompt_from_latitude)
+    agent = create_react_agent(model, tools, checkpointer=memory, state_modifier=system_prompt_from_latitude)
 
 # Inicialización de la aplicación Flask
 app = Flask(__name__)
+CORS(app)
 session_ids = {}
+conversation_buffers = {}
+conversation_lock = Lock()
 
 @app.route('/', methods=['GET'])
 def home():
@@ -186,6 +154,9 @@ def verify_webhook():
 
 def process_message_with_langchain(message_text,sender_id):
     """Invoca el agente de Langchain para procesar el mensaje."""
+    if MOCK_MODE:
+        return f"[MOCK] Recibido: {message_text}"
+
     config = {"configurable":{"thread_id": sender_id}}
     result = agent.invoke({"messages": [HumanMessage(content=message_text)]}, config=config)
     return result['messages'][-1].content
@@ -193,6 +164,8 @@ def process_message_with_langchain(message_text,sender_id):
 
 def process_audio(audio_url, sender_id):
     """Descarga y procesa el archivo de audio con Whisper."""
+    if MOCK_MODE:
+        return "[MOCK] Audio recibido."
     try:
         headers = {
             "Authorization": f"Bearer {WHATSAPP_TOKEN}"
@@ -225,6 +198,9 @@ def handle_webhook():
     try:
         # Obtener el cuerpo de la solicitud
         data = request.get_json()
+        if MOCK_MODE:
+            print("MOCK payload recibido:")
+            print(json.dumps(data, ensure_ascii=False, indent=2))
         print(data)
         active_agent_bot = data.get("active_agent_bot", False)
         if active_agent_bot is False:
@@ -260,12 +236,39 @@ def handle_webhook():
         if message_type == "incoming":
             print("generando respuesta")
             if data_url == None:
-                message = f"account_id:{account_id}\n conversation_id:{conversation_id}\n channel:{channel}\n {content}"
-                agent_response = process_message_with_langchain(message,conversation_id)
+                incoming_text = content
             else:
                 audio_text = process_easy_audio(data_url, conversation_id)
-                message = f"{audio_text}\n {content}"
-                agent_response = process_message_with_langchain(message,conversation_id)
+                incoming_text = f"{audio_text}\n{content}".strip()
+
+            now = time.time()
+            with conversation_lock:
+                state = conversation_buffers.setdefault(conversation_id, {"messages": [], "last": 0.0, "token": 0})
+                state["token"] += 1
+                token = state["token"]
+                state["last"] = now
+                state["messages"].append(incoming_text)
+
+            start_wait = time.time()
+            while True:
+                with conversation_lock:
+                    last = state["last"]
+                    latest_token = state["token"]
+                if time.time() - last >= DEBOUNCE_SECONDS:
+                    break
+                if time.time() - start_wait >= DEBOUNCE_MAX_SECONDS:
+                    break
+                sleep(0.2)
+
+            if token != latest_token:
+                return jsonify({"status": "queued", "message": "Esperando más mensajes."}), 200
+
+            with conversation_lock:
+                combined_text = "\n".join(state["messages"]).strip()
+                state["messages"] = []
+
+            message = f"account_id:{account_id}\n conversation_id:{conversation_id}\n channel:{channel}\n {combined_text}"
+            agent_response = process_message_with_langchain(message,conversation_id)
 
             print("respuesta generada")
             print(agent_response)
@@ -276,25 +279,10 @@ def handle_webhook():
                 "content_type": "text"
             }
 
-            # Construir el endpoint dinámico
-            response_url = BASE_RESPONSE_URL.format(account_id=account_id, conversation_id=conversation_id)
-            print(response_url)
+            if MOCK_MODE:
+                return jsonify({"status": "success", "message": "MOCK response", "response": response_body}), 200
 
-            # Encabezados de la solicitud
-            headers = {
-                "api_access_token": API_ACCESS_TOKEN,
-                "Content-type": "application/json"
-            }
-
-
-            
-            response = requests.post(response_url, headers=headers, json=response_body)
-          
-
-            if response.status_code == 200:
-                return jsonify({"status": "success", "message": "Respuesta enviada correctamente."}), 200
-            else:
-                return jsonify({"status": "error", "message": "No se pudo enviar la respuesta."}), response.status_code
+            return jsonify({"status": "success", "message": "Respuesta generada.", "response": response_body}), 200
         else:
             return jsonify({"status": "ignored", "message": "Tipo de mensaje no manejado."}), 200
 
@@ -302,6 +290,9 @@ def handle_webhook():
         return jsonify({"status": "error", "message": str(e)}), 500
 
 def process_easy_audio(audio_url, sender_id):
+    if MOCK_MODE:
+        return "[MOCK] Audio recibido."
+
     retries = 3
     delay = 1
 

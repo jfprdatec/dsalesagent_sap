@@ -9,20 +9,11 @@ import tempfile
 import uuid
 
 from functions import (
-    validar_stock_precios_real,
-    generar_cotizacion_simulada,
-    generar_qr_pago,
-    confirmar_pago,
-    calcular_resumen_cotizacion,
-    generar_factura,
-    generar_orden_compra
+    validar_stock_precios_datec,
+    calcular_resumen_cotizacion_datec
 )
 
-API_EASY_CONTACT="7Gk7RJxUYAQCG3HAwXJwHtZt"
-
-BASE_RESPONSE_URL = "https://dev.dcontact.cloud/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"
-
-from catalogo_agropartners import portafolio_agropartners_2025
+from catalogo_datec import catalogo_datec, buscar_producto_por_codigo_o_parte, buscar_productos_por_texto
 
 
 
@@ -33,11 +24,12 @@ def info_empresa() -> str:
     Devuelve datos generales de la empresa: horarios, direcciones, etc.
     """
     return (
-        "ℹ️ AgroPartners\n"
-        "📍 Dirección: Av. Principal #123, Santa Cruz\n"
-        "🕒 Horarios: Lunes a Viernes 8:00 - 18:00, Sábado 8:00 - 13:00\n"
-        "📞 Tel: +591 700-00000\n"
-        "🌐 www.agropartners.com"
+        "ℹ️ DATEC LTDA\n"
+        "📍 Ciudad: Santa Cruz\n"
+        "🕒 Horarios: 8:00 - 17:30\n"
+        "📞 WhatsApp: 7777777\n"
+        "✉️ ventas@datec.com.bo\n"
+        "🌐 www.datec.com.bo"
     )
 
 
@@ -45,135 +37,98 @@ def info_empresa() -> str:
 @tool
 def consult_code_catalog() -> str:
     """
-    Devuelve los productos del catálogo de AgroPartners con su código, nombre, categoría, descripción,
-    cultivos, plagas objetivo, dosis, presentaciones. 
+    Devuelve los productos del catálogo de DATEC con su código, parte, marca, categoría y descripción. 
     Cuando pidan el catálogo o información de un producto, llama a esta función.
     Cada vez que se necesite la información de un producto, se llama a esta función
     """
-    if not portafolio_agropartners_2025:
+    if not catalogo_datec:
         return "⚠️ Aún no tengo artículos en el catálogo."
 
     lista = "\n\n".join([
         (
             f"📌 Código: {item['codigo']}\n"
-            f"🔹 Nombre: {item['nombre']}\n"
-            f"🏷️ Categoría: {item['categoria']}\n"
+            f"🔹 Nro. Parte: {item['nro_parte']}\n"
+            f"🏷️ Marca: {item['marca']}\n"
+            f"🗂️ Categoría: {item['categoria']}\n"
             f"📝 Descripción: {item['descripcion']}\n"
-            f"🌱 Cultivos: {', '.join(item['cultivos'])}\n"
-            f"🐛 Plagas objetivo: {', '.join(item['plagas_objetivo'])}\n"
-            f"💧 Dosis: {item['dosis']}\n"
-            f"📦 Presentaciones: {', '.join(item['presentaciones'])}\n"
+            f"🔗 Datasheet: {item['datasheet_url'] or 'No disponible'}\n"
         )
-        for item in portafolio_agropartners_2025
+        for item in catalogo_datec
     ])
-    return f"📑 Catálogo de AgroPartners:\n\n{lista}"
+    return f"📑 Catálogo de DATEC:\n\n{lista}"
+
 
 @tool
-def send_image_catalog(codigo: str, account_id: str, conversation_id: str) -> str:
+def buscar_producto(texto: str) -> str:
     """
-    Busca un producto por su código y envía la imagen al usuario mediante la API. Cuando el usuario pida una imagen llama a esta funcion.
-    Cuando se pregunte por un producto específico, se llama a esta función.
-     Parámetros:
-    ----------
-    codigo : str
-        - Se busca en el campo `codigo` del catálogo (ej: "H-SEAL").
-
-    account_id : str
-        - ID de la cuenta de Easy Contact donde se está atendiendo la conversación.
-        - Se encuentra en la parte superior antes del mensaje
-
-    conversation_id : str
-        - ID único de la conversación en la cuenta.
-        - Se encuentra en la parte superior antes del mensaje.
+    Busca productos por texto en descripción o número de parte.
     """
-    access_token = "7Gk7RJxUYAQCG3HAwXJwHtZt"
-    codigo = codigo.strip().lower()
-    item = next(
-        (prod for prod in portafolio_agropartners_2025 if prod["codigo"].lower() == codigo),
-        None
-    )
-    print(item)
+    resultados = buscar_productos_por_texto(texto)
+    if not resultados:
+        return "No encontré coincidencias con ese texto."
+    lista = "\n\n".join([
+        (
+            f"📌 Código: {item['codigo']}\n"
+            f"🔹 Nro. Parte: {item['nro_parte']}\n"
+            f"🏷️ Marca: {item['marca']}\n"
+            f"🗂️ Categoría: {item['categoria']}\n"
+            f"📝 Descripción: {item['descripcion']}\n"
+            f"🔗 Datasheet: {item['datasheet_url'] or 'No disponible'}\n"
+        )
+        for item in resultados
+    ])
+    return f"🔎 Resultados:\n\n{lista}"
 
+@tool
+def enviar_datasheet(codigo_o_parte: str) -> str:
+    """
+    Devuelve el link del datasheet para un código o número de parte.
+    """
+    item = buscar_producto_por_codigo_o_parte(codigo_o_parte)
     if not item:
-        return "❌ Lo siento, no pude encontrar la imagen que solicitas. Si necesitas información de otro artículo, coméntamelo por favor."
-
-    success = send_file(account_id, conversation_id, item["imagen_url"], access_token)
-
-    if success:
-        return f"🖼️ Encontré la foto de **{item['nombre']}**. Si necesitas más información házmelo saber."
-    else:
-        return f"❌ Lo siento, pero tuve problemas al compartir la imagen de **{item['nombre']}**. Si necesitas información de otro artículo, coméntamelo por favor."
+        return "No encontré ese código o número de parte."
+    if not item["datasheet_url"]:
+        return f"No tengo datasheet para {item['descripcion']}."
+    return f"🔗 Datasheet {item['descripcion']}: {item['datasheet_url']}"
 
 
 # 5. Validación de stock y precios (simulado)
 @tool
-def validar_stock_precios(codigo: str, cantidad: int) -> str:
+def validar_stock_precios(codigo: str, cantidad: int, tipo_cliente: str) -> str:
     """
-    Consulta real de disponibilidad de inventario y precios del catálogo.
-    Utiliza datos reales de stock y precios en Bolivianos. Cuando el usuario pida stock o precios, o quiera comprar cierta cantidad de porductos llama a esta función.
-    Despues de validar stock y precios, se puede proceder a generar la cotización.
+    Consulta disponibilidad y precios en Bs según tipo de cliente (externo, corporativo o canal).
+    Cuando el usuario pida stock o precios, o quiera comprar cierta cantidad de productos, llama a esta función.
     """
-    resultado = validar_stock_precios_real(codigo, cantidad)
+    resultado = validar_stock_precios_datec(codigo, cantidad, tipo_cliente)
     return resultado["message"]
 
 
 # 7. Generación de cotización (simulada)
 @tool
-def generar_cotizacion(account_id:str, conversation_id:str, datos_cliente: Dict, productos: List[Dict]) -> str:
+def generar_cotizacion(datos_cliente: Dict, productos: List[Dict], tipo_cliente: str) -> str:
     """
-    Genera un documento PDF de cotización profesional con datos reales. Se llama a esta funcion una vez el usuario da su confirmacion en la cotización rápida.
-    
-    Args:
-        account_id (int): ID de la cuenta de Easy Contact. Se obtiene antes del mensaje.
-        conversation_id (int): ID de la conversación en Easy Contact. Se encuentra en la parte superior antes del mensaje.
-        datos_cliente (dict): Información del cliente en el formato:
-            {
-                "nombre": str,
-                "zona": str,
-                "telefono": str,
-                "email": str
-            }
-        productos (list): Lista de productos solicitados en el formato:
-            [
-                {
-                    "codigo": str,
-                    "cantidad": float,   # Cantidad expresada en kilogramos (kg), NO en presentaciones
-                    "observaciones": str
-                }
-            ]
+    Genera un resumen para cotización formal (sin PDF).
+    Solicita datos mínimos: empresa, contacto, correo y ciudad.
     """
-    try:
-        resultado = generar_cotizacion_simulada(datos_cliente, productos)
-        
-        if resultado["status"] == "success":
-            detalles = resultado["detalles"]
-            filepath = resultado["detalles"]["ruta_completa"]  # Aquí está el PDF generado
-            
-            # 2. Enviar el archivo usando send_file
-            exito_envio = send_local_file(
-                account_id,
-                conversation_id,
-                filepath,   # O si necesitas subirlo primero a un servidor accesible, usar esa URL
-                access_token="7Gk7RJxUYAQCG3HAwXJwHtZt"
-            )
-            
-            if exito_envio:
-                print("✅ Cotizacion enviada correctamente")
-            else:
-                print("❌ Error al enviar la cotizacion")
+    resumen = calcular_resumen_cotizacion_datec(productos, tipo_cliente)
+    if not resumen.get("ok"):
+        return resumen.get("message", "No pude generar la cotización.")
 
-            
-            return (f"📄 {resultado['mensaje']}\n"
-                   f"🏢 Cliente: {detalles['cliente']}\n"
-                   f"📋 N° Cotización: {detalles['numero_cotizacion']}\n"
-                   f"📦 Productos cotizados: {detalles['productos_cotizados']}/{detalles['productos_solicitados']}\n"
-                   f"💰 Total: {detalles['total_formatted']}\n"
-                   f"📅 Generado: {detalles['fecha_generacion']}")
-        else:
-            return resultado["mensaje"]
-            
-    except Exception as e:
-        return f"❌ Error al generar cotización: {str(e)}"
+    datos_min = ["empresa", "contacto", "correo", "ciudad"]
+    faltantes = [k for k in datos_min if not datos_cliente.get(k)]
+    faltantes_txt = ", ".join(faltantes) if faltantes else "ninguno"
+
+    lineas = "\n".join(
+        [f"- {i['descripcion']} x{i['cantidad']} = {i['subtotal_bs']:,.2f} Bs" for i in resumen["items"]]
+    )
+    return (
+        f"📋 Resumen de cotización (DATEC)\n"
+        f"Tipo cliente: {resumen['tipo_cliente'].capitalize()}\n"
+        f"{lineas}\n"
+        f"Total estimado: {resumen['total_formatted']}\n\n"
+        f"Para emitir la cotización formal necesito: empresa, contacto, correo y ciudad.\n"
+        f"Faltantes: {faltantes_txt}."
+    )
 
 
 # 9. Aceptación de cotización
@@ -198,7 +153,7 @@ def generar_qr_pago_t(monto: float, account_id:str,conversation_id:str ,referenc
         account_id: ID de la cuenta de Easy Contact, esta antes del mensaje.
         conversation_id: ID de la conversación en Easy Contact, esta en la parte superior antes del mensaje.
     """
-    resultado = generar_qr_pago(monto, referencia)
+    return "Por el momento no generamos QR de pago desde este canal. La cotización formal incluirá medios de pago."
 
     filepath = resultado["detalles"]["ruta_completa"]  # Aquí está el PDF generado
 
@@ -239,41 +194,33 @@ def confirmar_pago_t(transaccion_id: str, account_id: str, conversation_id: str,
         datos_cliente: {"nombre": "", "nit": "", "direccion": "", "telefono": "", "email": ""}
         productos: [{"codigo": "", "cantidad": 0}]
     """
-    from functions import confirmar_pago
-    resultado = confirmar_pago(transaccion_id, account_id, conversation_id, datos_cliente, productos)
-    return resultado["mensaje"]
+    return "Cuando confirmemos la cotización formal, te indicaremos el proceso de pago."
     
 @tool
-def calcular_cotizacion_rapida(productos: List[Dict]) -> str:
+def calcular_cotizacion_rapida(productos: List[Dict], tipo_cliente: str) -> str:
     """
     Calcula un resumen rápido de cotización sin generar PDF.
     Útil para dar estimaciones rápidas al cliente.
-    Llama a esta función cuando el usuario pida una cotización. una vez confirmada, se llama a generar_cotizacion.
-    El precio de cada producto puede estar expresado en base a litros (L) o kilogramos (kg).
-        - La cantidad final debe calcularse según la presentación:
-            Ejemplo: si son 2 presentaciones de 20L, la cantidad total será 40 litros.
-        - El total del producto se calcula como:
-            (cantidad_final en L o kg) * (precio unitario por L o kg).
     """
-    try:
-        resumen = calcular_resumen_cotizacion(productos)
-        
-        if resumen["productos_validos"] == 0:
-            return "❌ No se encontraron productos válidos para cotizar."
-        
-        mensaje = f"📊 Resumen de cotización:\n"
-        mensaje += f"📦 Productos válidos: {resumen['productos_validos']}/{resumen['total_productos']}\n"
-        mensaje += f"💰 Total estimado: {resumen['total_formatted']}\n"
-        
-        if resumen["productos_sin_stock"] > 0:
-            mensaje += f"⚠️ Productos con stock insuficiente: {resumen['productos_sin_stock']}\n"
-        
-        mensaje += "\n¿Te interesa que genere la cotización oficial en PDF?"
-        
-        return mensaje
-        
-    except Exception as e:
-        return f"❌ Error al calcular cotización: {str(e)}"
+    resumen = calcular_resumen_cotizacion_datec(productos, tipo_cliente)
+    if not resumen.get("ok"):
+        return resumen.get("message", "No pude calcular la cotización.")
+
+    if not resumen["items"]:
+        return "❌ No se encontraron productos válidos para cotizar."
+
+    lineas = "\n".join(
+        [f"- {i['descripcion']} x{i['cantidad']} = {i['subtotal_bs']:,.2f} Bs" for i in resumen["items"]]
+    )
+
+    mensaje = (
+        f"📊 Resumen de cotización (DATEC)\n"
+        f"Tipo cliente: {resumen['tipo_cliente'].capitalize()}\n"
+        f"{lineas}\n"
+        f"💰 Total estimado: {resumen['total_formatted']}\n\n"
+        f"¿Te interesa que genere la cotización formal? Si sí, necesito empresa, contacto, correo y ciudad."
+    )
+    return mensaje
 
 
 # 12. Confirmación final de orden
@@ -288,18 +235,11 @@ def confirmar_orden(cliente: str, productos: List[str], cantidades: List[int]) -
 # 13. envío de pdf catálogo
 
 @tool
-def send_pdf_catalog(account_id: str, conversation_id: str) -> str:
+def send_pdf_catalog() -> str:
     """
-    Envía el catálogo PDF completo al usuario mediante Dcontact. Cuando el usuario pida el catálogo completo, llama a esta función.
+    Responde con un mensaje indicando que el catálogo se comparte por link.
     """
-    pdf_url = "https://drive.google.com/uc?export=download&id=1Qdh9QTzN91EmdCXcYYxhuVW620DJaTTi"
-
-    success = send_file(account_id, conversation_id, pdf_url, API_EASY_CONTACT)
-
-    if success:
-        return "📄 Te envié el catálogo completo de productos."
-    else:
-        return "❌ No pude enviarte el catálogo, intenta más tarde."
+    return "Compárteme la línea o el producto específico y te envío el datasheet o ficha técnica correspondiente."
 
 
 @tool
@@ -315,42 +255,7 @@ def generar_factura_t(account_id: str, conversation_id: str, datos_cliente: Dict
         datos_pago: {"metodo": "transferencia", "referencia": "", "fecha_pago": ""}
     """
     try:
-        resultado = generar_factura(datos_cliente, productos, datos_pago)
-
-        
-        if resultado["status"] == "success":
-            filepath = resultado["detalles"]["ruta_completa"]  # Aquí está el PDF generado
-            
-            # 2. Enviar el archivo usando send_file
-            exito_envio = send_local_file(
-                account_id,
-                conversation_id,
-                filepath,   # O si necesitas subirlo primero a un servidor accesible, usar esa URL
-                access_token="7Gk7RJxUYAQCG3HAwXJwHtZt"
-            )
-            
-            if exito_envio:
-                print("✅ Factura enviada correctamente")
-                return("✅ Factura enviada correctamente")
-            else:
-                print("❌ Error al enviar la factura")
-        else:
-            print("❌ Error al generar factura:", resultado["mensaje"])
-        
-        
-        # if resultado["status"] == "success":
-        #     detalles = resultado["detalles"]
-        #     return (f"🧾 {resultado['mensaje']}\n"
-        #            f"📄 Archivo: {detalles['archivo']}\n"
-        #            f"📋 N° Factura: {detalles['numero_factura']}\n"
-        #            f"🏢 Cliente: {detalles['cliente']}\n"
-        #            f"📦 Productos facturados: {detalles['productos_facturados']}\n"
-        #            f"💰 Subtotal: {detalles['subtotal_bs']:,.2f} Bs\n"
-        #            f"💵 Total: {detalles['total_formatted']}\n"
-        #            f"📅 Generado: {detalles['fecha_generacion']}")
-        # else:
-        #     return resultado["mensaje"]
-            
+        return "La factura se genera una vez confirmada la orden y el pago en la cotización formal."
     except Exception as e:
 
         return f"❌ Error al generar factura: {str(e)}"
@@ -370,36 +275,7 @@ def generar_orden_compra_t(account_id: str, conversation_id: str, datos_cliente:
         datos_empresa: Opcional - datos de la empresa que emite la orden
     """
     try:
-        resultado = generar_orden_compra(datos_cliente, productos, datos_empresa)
-        
-        if resultado["status"] == "success":
-            filepath = resultado["detalles"]["ruta_completa"]
-            
-            # Enviar el archivo usando send_file
-            exito_envio = send_local_file(
-                account_id,
-                conversation_id,
-                filepath,
-                access_token="7Gk7RJxUYAQCG3HAwXJwHtZt"
-            )
-            
-            if exito_envio:
-                print("✅ Orden de compra enviada correctamente")
-            else:
-                print("❌ Error al enviar la orden de compra")
-                
-            detalles = resultado["detalles"]
-            return (f"📋 {resultado['mensaje']}\n"
-                   f"📄 N° Orden: {detalles['numero_orden']}\n"
-                   f"🏢 Cliente: {detalles['cliente']}\n"
-                   f"🏭 Proveedor: {detalles['proveedor']}\n"
-                   f"📦 Productos: {detalles['productos_en_orden']}\n"
-                   f"💰 Total: {detalles['total_formatted']}\n"
-                   f"📅 Generado: {detalles['fecha_generacion']}\n\n"
-                   f"¿Deseas proceder con el pago de esta orden?")
-        else:
-            return resultado["mensaje"]
-            
+        return "La orden de compra se gestiona en la cotización formal."
     except Exception as e:
         return f"❌ Error al generar orden de compra: {str(e)}"
 

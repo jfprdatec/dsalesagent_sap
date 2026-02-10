@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chat Local</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --panel: #111827;
+        --bubble-user: #2563eb;
+        --bubble-bot: #334155;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --accent: #22c55e;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: radial-gradient(1200px 600px at 10% -10%, #1f2937, transparent),
+                    radial-gradient(900px 500px at 90% 0%, #0b1220, transparent),
+                    var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+      .app {
+        width: min(900px, 100%);
+        height: min(90vh, 900px);
+        background: linear-gradient(180deg, rgba(17,24,39,0.9), rgba(2,6,23,0.9));
+        border: 1px solid rgba(148,163,184,0.2);
+        border-radius: 16px;
+        overflow: hidden;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      }
+      header {
+        padding: 18px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(148,163,184,0.2);
+      }
+      header h1 {
+        margin: 0;
+        font-size: 18px;
+        letter-spacing: 0.4px;
+      }
+      header .status {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .chat {
+        padding: 20px 20px 120px;
+        overflow: auto;
+        display: grid;
+        gap: 12px;
+      }
+      .bubble {
+        max-width: 75%;
+        padding: 12px 14px;
+        border-radius: 14px;
+        line-height: 1.4;
+        white-space: pre-wrap;
+        animation: fadeIn 0.2s ease-in;
+      }
+      .user {
+        justify-self: end;
+        background: var(--bubble-user);
+      }
+      .bot {
+        justify-self: start;
+        background: var(--bubble-bot);
+        color: var(--text);
+      }
+      .meta {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      footer {
+        padding: 14px;
+        border-top: 1px solid rgba(148,163,184,0.2);
+        display: grid;
+        gap: 10px;
+        position: sticky;
+        bottom: 0;
+        background: linear-gradient(180deg, rgba(2,6,23,0.85), rgba(2,6,23,0.98));
+        backdrop-filter: blur(6px);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+      }
+      textarea {
+        width: 100%;
+        padding: 12px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(148,163,184,0.2);
+        background: #0b1220;
+        color: var(--text);
+        resize: vertical;
+        min-height: 48px;
+        max-height: 140px;
+        line-height: 1.4;
+        font-family: inherit;
+      }
+      button {
+        padding: 12px 16px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--accent);
+        color: #052e16;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .opts {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .opts label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .opts input {
+        margin-top: 6px;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <h1>Chat Local</h1>
+        <div class="status" id="status">Listo</div>
+      </header>
+      <div class="chat" id="chat"></div>
+      <footer>
+        <div class="opts">
+          <label>
+            Endpoint
+            <input id="endpoint" type="text" value="http://127.0.0.1:7000/disparador-agente-ai" />
+          </label>
+          <label>
+            Conversation ID
+            <input id="conversationId" type="text" value="" placeholder="auto" />
+          </label>
+          <label>
+            Account ID
+            <input id="accountId" type="text" value="123" />
+          </label>
+        </div>
+        <div class="row">
+          <textarea id="message" placeholder="Escribe tu mensaje... (Enter para enviar, Shift+Enter para nueva línea)"></textarea>
+          <button id="send">Enviar</button>
+        </div>
+      </footer>
+    </div>
+    <script src="chat.js"></script>
+  </body>
+</html>
