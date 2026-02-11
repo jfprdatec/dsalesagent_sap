@@ -9,3 +9,11 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
+
+# Windows reserved / accidental file
+nul
+
+# Python venv
+.venv/
+venv/
+__pycache__/
