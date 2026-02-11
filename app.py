@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import json
 import requests
@@ -9,7 +9,6 @@ from threading import Lock
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
-from langsmith.wrappers import wrap_openai
 from langgraph.prebuilt import create_react_agent
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import MemorySaver
@@ -40,7 +39,8 @@ DEBOUNCE_MAX_SECONDS = float(os.getenv("DEBOUNCE_MAX_SECONDS", "6"))
 if not MOCK_MODE:
     # Configuración de OpenAI y Langchain
     os.environ["OPENAI_API_KEY"] = OPENAI_API_KEY
-    os.environ["LANGCHAIN_API_KEY"] = LANGSMITH_API_KEY
+    if LANGSMITH_API_KEY:
+        os.environ["LANGCHAIN_API_KEY"] = LANGSMITH_API_KEY
     client = OpenAI()
 
     model = ChatOpenAI(model="gpt-4o-mini-2024-07-18")
@@ -139,7 +139,11 @@ conversation_lock = Lock()
 
 @app.route('/', methods=['GET'])
 def home():
-    return 'Webhook is running as.', 200
+    return send_from_directory('.', 'chat.html')
+
+@app.route('/chat.js', methods=['GET'])
+def chat_js():
+    return send_from_directory('.', 'chat.js')
 
 @app.route('/webhook', methods=['GET'])
 def verify_webhook():
